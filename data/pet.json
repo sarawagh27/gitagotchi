@@ -3,19 +3,19 @@
   "name": "Nova",
   "species": "blob",
   "branch": "builder",
-  "xp": 75,
+  "xp": 100,
   "level": 2,
   "stats": {
-    "vitality": 0,
-    "momentum": 0,
-    "sync": 0,
-    "focus": 0
+    "vitality": 6,
+    "momentum": 8,
+    "sync": 6,
+    "focus": 4
   },
-  "streak": 0,
+  "streak": 1,
   "longestStreak": 1,
   "totals": {
     "commits": 0,
-    "prsOpened": 2,
+    "prsOpened": 3,
     "prsMerged": 0,
     "issuesOpened": 0,
     "issuesClosed": 0,
@@ -28,7 +28,7 @@
       "unlockedOn": "2026-10-10"
     }
   ],
-  "lastTickDay": "2026-12-24",
+  "lastTickDay": "2026-12-25",
   "dailyLog": {
     "2026-10-10": {
       "commits": 0,
@@ -39,10 +39,21 @@
       "reposCreated": 0,
       "nightCommits": 0,
       "streakAwarded": true
+    },
+    "2026-12-25": {
+      "commits": 0,
+      "prsOpened": 1,
+      "prsMerged": 0,
+      "issuesOpened": 0,
+      "issuesClosed": 0,
+      "reposCreated": 0,
+      "nightCommits": 0,
+      "streakAwarded": true
     }
   },
   "seenEventIds": [
     "16899917019",
-    "16905489494"
+    "16905489494",
+    "24769780485"
   ]
 }
