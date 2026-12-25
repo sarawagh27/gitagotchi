@@ -6,10 +6,10 @@
   "xp": 100,
   "level": 2,
   "stats": {
-    "vitality": 6,
-    "momentum": 8,
-    "sync": 6,
-    "focus": 4
+    "vitality": 2,
+    "momentum": 2,
+    "sync": 2,
+    "focus": 2
   },
   "streak": 1,
   "longestStreak": 1,
@@ -28,7 +28,7 @@
       "unlockedOn": "2026-10-10"
     }
   ],
-  "lastTickDay": "2026-12-25",
+  "lastTickDay": "2026-12-26",
   "dailyLog": {
     "2026-10-10": {
       "commits": 0,
