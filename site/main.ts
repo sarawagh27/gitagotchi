@@ -6,9 +6,15 @@ import type { RecentActivity } from '../src/github/activity.js';
 import { STAGES, stageForLevel, type StageId } from '../src/pet/mechanics.js';
 import { chooseMessage } from '../src/pet/personality.js';
 import { createPet } from '../src/pet/pet.js';
-import { COUNT_FIELDS, type ActivityEvent, type PetState } from '../src/pet/types.js';
+import {
+  COUNT_FIELDS,
+  type AchievementId,
+  type ActivityEvent,
+  type PetState,
+} from '../src/pet/types.js';
 import { replay } from '../src/replay.js';
 import { ACCENTS, renderPetSpriteSvg, renderPetSvg } from '../src/svg/renderer.js';
+import { WEARABLE_IDS } from '../src/svg/sprites.js';
 
 // The old GitHub Pages address can't run the pet server.
 if (location.hostname.endsWith('.github.io')) {
@@ -30,6 +36,22 @@ const HOW: Record<StageId, string> = {
   voidwalker: 'A Night Owl at level 20.',
 };
 
+const ITEMS: Partial<Record<AchievementId, [name: string, how: string]>> = {
+  SEVEN_DAY_STREAK: ['Red sash', 'Be active 7 days in a row.'],
+  HUNDRED_COMMITS: ['Gold medal', 'Reach 100 commits.'],
+  NIGHT_OWL: ['Lantern', 'Push 5 commits between midnight and 5am.'],
+  FIRST_MERGE: ['Merge flag', 'Merge a pull request.'],
+};
+
+const REACTIONS = [
+  'hehe, that tickles.',
+  'again!',
+  'best human.',
+  'looks good to me.',
+  'are we shipping?',
+  '*happy pixel noises*',
+];
+
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const form = $<HTMLFormElement>('form');
 const input = $<HTMLInputElement>('user');
@@ -45,6 +67,14 @@ let owner = '';
 let history: PetState[] = [];
 let timer: ReturnType<typeof setInterval> | undefined;
 let drawn = '';
+let pets = 0;
+let reacting: ReturnType<typeof setTimeout> | undefined;
+
+function animate(name: 'evolve' | 'hop'): void {
+  sprite.classList.remove('evolve', 'hop');
+  void sprite.offsetWidth; // restart the animation
+  sprite.classList.add(name);
+}
 
 function show(index: number): void {
   const pet = history[index];
@@ -57,14 +87,10 @@ function show(index: number): void {
     sprite.innerHTML = svg;
     sprite.dataset.stage = stage.id;
     drawn = svg;
-    if (evolved) {
-      sprite.classList.remove('evolve');
-      void sprite.offsetWidth; // restart the animation
-      sprite.classList.add('evolve');
-    }
+    if (evolved) animate('evolve');
   }
   document.documentElement.style.setProperty('--accent', ACCENTS[stage.id]);
-  $('speech').textContent = chooseMessage(pet, pet.lastTickDay);
+  if (!reacting) $('speech').textContent = chooseMessage(pet, pet.lastTickDay);
   $('stage').textContent = `Level ${pet.level} ${stage.title}`;
   const date = new Date(`${pet.lastTickDay}T12:00:00Z`).toLocaleDateString('en-GB', {
     day: 'numeric',
@@ -79,12 +105,14 @@ function show(index: number): void {
 function stop(): void {
   clearInterval(timer);
   timer = undefined;
+  $('pet').classList.add('stroll');
   play.textContent = 'Replay';
 }
 
 function start(): void {
   clearInterval(timer);
   let index = Number(slider.value) >= DAYS - 1 ? 0 : Number(slider.value);
+  $('pet').classList.remove('stroll');
   play.textContent = 'Pause';
   show(index);
   timer = setInterval(() => {
@@ -130,6 +158,14 @@ function load(events: ActivityEvent[], username: string, now: Date): void {
   card.alt = `Profile card: level ${today.level} ${stageForLevel(today.level, today.branch).title}`;
 
   if (username !== 'you') snippet();
+
+  const earned = new Set(today.achievements.map(({ id }) => id));
+  const worn = WEARABLE_IDS.filter((id) => earned.has(id)).length;
+  const whose = username === 'you' ? 'This' : `${username}'s`;
+  $('worn').textContent = `${whose} pet has earned ${worn} of ${WEARABLE_IDS.length}.`;
+  for (const item of $('items').children) {
+    item.classList.toggle('earned', earned.has((item as HTMLElement).dataset.id as AchievementId));
+  }
 
   delete sprite.dataset.stage;
   slider.value = '0';
@@ -198,6 +234,18 @@ $('copy').addEventListener('click', async () => {
   }
   setTimeout(() => ($('copy').textContent = 'Copy'), 1500);
 });
+sprite.addEventListener('click', () => {
+  clearTimeout(reacting);
+  $('speech').ariaLive = 'polite';
+  $('speech').textContent =
+    history[Number(slider.value)]?.level === 1 ? '*wobble*' : REACTIONS[pets++ % REACTIONS.length];
+  animate('hop');
+  reacting = setTimeout(() => {
+    reacting = undefined;
+    $('speech').ariaLive = 'off';
+    show(Number(slider.value));
+  }, 2000);
+});
 play.addEventListener('click', () => (timer === undefined ? start() : stop()));
 slider.addEventListener('input', () => {
   stop();
@@ -213,6 +261,21 @@ $('forms').replaceChildren(
     title.textContent = stage.title;
     title.style.color = ACCENTS[stage.id];
     item.append(title, HOW[stage.id]);
+    return item;
+  }),
+);
+
+$('items').replaceChildren(
+  ...WEARABLE_IDS.map((id) => {
+    const [name, how] = ITEMS[id] ?? [id, ''];
+    const item = document.createElement('li');
+    item.dataset.id = id;
+    const pet = { ...createPet('Nova', '2026-01-01'), level: 5 };
+    pet.achievements = [{ id, unlockedOn: '2026-01-01' }];
+    item.innerHTML = renderPetSpriteSvg(pet);
+    const title = document.createElement('strong');
+    title.textContent = name;
+    item.append(title, how);
     return item;
   }),
 );

@@ -7,7 +7,8 @@ import {
   renderPetMiniSvg,
   renderPetSpriteSvg,
 } from '../src/svg/renderer.js';
-import { buildSprite, GRID } from '../src/svg/sprites.js';
+import { ACHIEVEMENT_IDS } from '../src/pet/types.js';
+import { buildBlink, buildSprite, GRID, WEARABLE_IDS } from '../src/svg/sprites.js';
 import { newPet } from './helpers.js';
 
 const MOODS: Mood[] = ['happy', 'content', 'restless', 'sleepy', 'sad', 'weak'];
@@ -16,7 +17,7 @@ describe('sprites', () => {
   it('draws every stage and mood inside the grid', () => {
     for (const stage of STAGES) {
       for (const mood of MOODS) {
-        const pixels = buildSprite(stage.id, mood);
+        const pixels = buildSprite(stage.id, mood, [...ACHIEVEMENT_IDS]);
         expect(pixels.length).toBeGreaterThan(20);
         for (const p of pixels) {
           expect(p.x).toBeGreaterThanOrEqual(0);
@@ -26,6 +27,21 @@ describe('sprites', () => {
         }
       }
     }
+  });
+
+  it('shows each earned item on every pet that has hatched', () => {
+    for (const { id } of STAGES.filter((stage) => stage.id !== 'egg')) {
+      const plain = JSON.stringify(buildSprite(id, 'happy'));
+      for (const item of WEARABLE_IDS) {
+        expect(JSON.stringify(buildSprite(id, 'happy', [item]))).not.toBe(plain);
+      }
+    }
+  });
+
+  it('blinks only when there are open eyes to close', () => {
+    expect(buildBlink('builder', 'happy')).toHaveLength(8);
+    expect(buildBlink('builder', 'sleepy')).toEqual([]);
+    expect(buildBlink('egg', 'happy')).toEqual([]);
   });
 
   it('looks different at every evolution stage', () => {

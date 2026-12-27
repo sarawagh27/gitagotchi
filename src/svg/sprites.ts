@@ -1,4 +1,5 @@
 import type { Mood, StageId } from '../pet/mechanics.js';
+import type { AchievementId } from '../pet/types.js';
 
 export const GRID = 16;
 
@@ -244,6 +245,35 @@ const SPECS: Record<StageId, StageSpec> = {
   },
 };
 
+/** Things a pet wears once it has the achievement. Positions are relative to the body. */
+const WEARABLES: Partial<Record<AchievementId, (w: number, h: number) => Layer>> = {
+  SEVEN_DAY_STREAK: (w, h) => ({
+    x: 1,
+    y: h - 2,
+    rows: ['K'.repeat(w - 2), `.KD${'.'.repeat(w - 5)}`],
+    palette: { K: '#ef4444', D: '#b91c1c' },
+  }),
+  HUNDRED_COMMITS: (w, h) => ({
+    x: w / 2 - 1,
+    y: h - 2,
+    rows: ['MM', 'MN'],
+    palette: { M: '#fde047', N: '#ca8a04' },
+  }),
+  NIGHT_OWL: (_w, h) => ({
+    x: -2,
+    y: h - 3,
+    rows: ['HH', 'YY', 'YY', 'HH'],
+    palette: { H: '#475569', Y: '#fef08a' },
+  }),
+  FIRST_MERGE: (w, h) => ({
+    x: Math.min(w, GRID - 2 - Math.floor((GRID - w) / 2)),
+    y: h - 5,
+    rows: ['PV', 'PV', 'P.', 'P.', 'P.', 'P.'],
+    palette: { P: '#64748b', V: '#a371f7' },
+  }),
+};
+export const WEARABLE_IDS = Object.keys(WEARABLES) as AchievementId[];
+
 function paint(grid: Map<string, string>, layer: Layer): void {
   layer.rows.forEach((row, dy) => {
     [...row].forEach((ch, dx) => {
@@ -254,7 +284,7 @@ function paint(grid: Map<string, string>, layer: Layer): void {
 }
 
 /** Pixels (on a 16x16 grid) for a stage and mood. */
-export function buildSprite(stage: StageId, mood: Mood): Pixel[] {
+export function buildSprite(stage: StageId, mood: Mood, earned: AchievementId[] = []): Pixel[] {
   const spec = SPECS[stage];
   const { w, h } = spec.body;
   const bx = Math.floor((GRID - w) / 2);
@@ -264,6 +294,13 @@ export function buildSprite(stage: StageId, mood: Mood): Pixel[] {
 
   paint(grid, { x: bx, y: by, rows: isEgg ? egg(w, h) : blob(w, h), palette: spec.palette });
   for (const layer of spec.accessories(bx, by, w)) paint(grid, layer);
+
+  if (!isEgg) {
+    for (const id of WEARABLE_IDS) {
+      const item = earned.includes(id) && WEARABLES[id]?.(w, h);
+      if (item) paint(grid, { ...item, x: Math.max(0, bx + item.x), y: by + item.y });
+    }
+  }
 
   const f = spec.face;
   if (f) {
@@ -300,4 +337,17 @@ export function buildSprite(stage: StageId, mood: Mood): Pixel[] {
     const [x, y] = key.split(',').map(Number);
     return { x, y, color };
   });
+}
+
+/** Closed eyes to flash over the sprite, or nothing if they are closed or missing already. */
+export function buildBlink(stage: StageId, mood: Mood): Pixel[] {
+  const { face, body } = SPECS[stage];
+  if (!face || mood === 'sleepy' || mood === 'weak') return [];
+  const x = Math.floor((GRID - body.w) / 2);
+  const y = GRID - 1 - body.h + face.eyeY;
+  return buildSprite(stage, 'sleepy').filter(
+    (p) =>
+      (p.y === y || p.y === y + 1) &&
+      [x + face.leftX, x + face.rightX].some((eye) => p.x === eye || p.x === eye + 1),
+  );
 }

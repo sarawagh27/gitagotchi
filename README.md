@@ -116,7 +116,7 @@ Reaching level _n_ takes 25 × _n_ × (_n_ − 1) XP. Daily limits mean a hundre
 | Streak day          |        10 |               1 |
 | Streak milestone    | 50 – 1000 |               1 |
 
-Milestones are 7, 30, 100 and 365 days. Each achievement adds 25 XP.
+Milestones are 7, 30, 100 and 365 days. Each achievement adds 25 XP. Four of them also give the pet something to wear: a red sash (Week Warrior), a gold medal (Centurion), a lantern (Night Owl) and a flag (First Merge).
 
 | Achievement  | How to unlock it     | Achievement     | How to unlock it                    |
 | :----------- | :------------------- | :-------------- | :---------------------------------- |

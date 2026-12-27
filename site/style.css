@@ -131,6 +131,36 @@ label {
   width: 100%;
   height: 100%;
 }
+#sprite,
+#sprite:hover {
+  display: block;
+  padding: 0;
+  background: none;
+}
+#sprite.hop svg {
+  animation: hop 0.45s steps(6);
+}
+@keyframes hop {
+  40% {
+    transform: translateY(-14%) scale(0.97, 1.04);
+  }
+  85% {
+    transform: scale(1.05, 0.94);
+  }
+}
+#pet.stroll {
+  animation: stroll 16s steps(48) infinite;
+}
+@keyframes stroll {
+  25%,
+  40% {
+    transform: translateX(-2.5rem);
+  }
+  75%,
+  90% {
+    transform: translateX(2.5rem);
+  }
+}
 #sprite.evolve {
   animation: evolve 0.5s steps(5);
 }
@@ -261,7 +291,7 @@ label {
   background: var(--ink);
   padding: clamp(4rem, 9vw, 7rem) clamp(1.25rem, 4vw, 4rem);
 }
-#forms {
+.forms :is(ol, ul) {
   list-style: none;
   padding: 0;
   margin-top: 3rem;
@@ -269,15 +299,38 @@ label {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 3rem 1.5rem;
 }
-#forms svg {
+.forms :is(ol, ul) svg {
   display: block;
   width: min(100%, 9rem);
   height: auto;
 }
-#forms strong {
+.forms :is(ol, ul) strong {
   display: block;
   font: 400 1.75rem/1.1 var(--pixel);
   margin: 0.75rem 0 0.25rem;
+}
+.forms li:nth-child(3n + 2) .blink {
+  animation-delay: -1.7s;
+}
+.forms li:nth-child(3n) .blink {
+  animation-delay: -3.1s;
+}
+#forms {
+  margin-bottom: 6rem;
+}
+#worn {
+  margin-top: 1.25rem;
+}
+#items li::after {
+  content: 'Not earned yet';
+  display: block;
+  margin-top: 0.5rem;
+  color: #a9a3b8;
+}
+#items li.earned::after {
+  content: 'Earned';
+  font-weight: 600;
+  color: #fbbf24;
 }
 footer {
   padding: 1.5rem clamp(1.25rem, 4vw, 4rem);
@@ -313,7 +366,7 @@ footer {
   .card {
     grid-template-columns: minmax(0, 1fr);
   }
-  #forms {
+  .forms :is(ol, ul) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
