@@ -48,7 +48,7 @@ describe('stats', () => {
 
   it('derives mood from rhythm vitals', () => {
     expect(moodOf({ vitality: 90, momentum: 90, sync: 90, focus: 90 })).toBe('happy');
-    expect(moodOf({ vitality: 50, momentum: 30, sync: 50, focus: 50 })).toBe('hungry');
+    expect(moodOf({ vitality: 50, momentum: 30, sync: 50, focus: 50 })).toBe('restless');
     expect(moodOf({ vitality: 50, momentum: 20, sync: 40, focus: 20 })).toBe('sleepy');
     expect(moodOf({ vitality: 50, momentum: 60, sync: 20, focus: 50 })).toBe('sad');
     expect(moodOf({ vitality: 15, momentum: 10, sync: 10, focus: 10 })).toBe('weak');

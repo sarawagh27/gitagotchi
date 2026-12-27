@@ -1,11 +1,11 @@
 {
   "name": "gitagotchi",
-  "version": "0.1.0",
-  "description": "A GitHub-native virtual pet. Your GitHub activity keeps it alive.",
+  "version": "0.2.0",
+  "description": "A GitHub-native virtual pet. Your GitHub activity raises it from an egg.",
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12"
   },
   "scripts": {
     "dev": "tsx src/index.ts --demo",

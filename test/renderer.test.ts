@@ -10,7 +10,7 @@ import {
 import { buildSprite, GRID } from '../src/svg/sprites.js';
 import { newPet } from './helpers.js';
 
-const MOODS: Mood[] = ['happy', 'content', 'hungry', 'sleepy', 'sad', 'weak'];
+const MOODS: Mood[] = ['happy', 'content', 'restless', 'sleepy', 'sad', 'weak'];
 
 describe('sprites', () => {
   it('draws every stage and mood inside the grid', () => {
@@ -46,6 +46,19 @@ describe('renderPetSvg', () => {
     expect(svg).toContain('@octocat');
     expect(svg).not.toContain('<script');
     expect(svg).not.toMatch(/https?:\/\/(?!www\.w3\.org)/);
+  });
+
+  it('shows opened pull requests and issues, not opened plus merged or closed', () => {
+    const totals = {
+      ...newPet().totals,
+      prsOpened: 7,
+      prsMerged: 4,
+      issuesOpened: 3,
+      issuesClosed: 2,
+    };
+    const svg = renderPetSvg({ ...newPet(), totals }, { message: 'hi' });
+    expect(svg).toMatch(/PULL REQS<\/text><text[^>]*>7<.*?4 merged/);
+    expect(svg).toMatch(/ISSUES<\/text><text[^>]*>3<.*?2 closed/);
   });
 
   it('is deterministic, so unchanged state never causes a new commit', () => {

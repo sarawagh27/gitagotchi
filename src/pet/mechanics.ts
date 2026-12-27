@@ -58,21 +58,6 @@ export function stageForLevel(level: number, branch: BranchArchetype = 'builder'
   return level >= 20 ? STAGES[5] : STAGES[2]; // architect or builder
 }
 
-export function nextStage(level: number, branch: BranchArchetype = 'builder'): Stage | undefined {
-  if (level < 2) return STAGES[1]; // sprout
-  if (level < 5) {
-    if (branch === 'shipwright') return STAGES[3];
-    if (branch === 'hunter') return STAGES[4];
-    return STAGES[2];
-  }
-  if (level < 20) {
-    if (branch === 'shipwright') return STAGES[6];
-    if (branch === 'hunter') return STAGES[7];
-    return STAGES[5];
-  }
-  return undefined;
-}
-
 /** Total XP needed to reach `level`. Level 1 is free; the curve is gently quadratic. */
 export function xpForLevel(level: number): number {
   const n = Math.max(1, Math.min(level, MAX_LEVEL));
@@ -179,7 +164,7 @@ export function daysSinceActive(log: DailyLog, today: string): number | undefine
 
 /* ─── Stats & Rhythm Vitals ─── */
 
-export type Mood = 'happy' | 'content' | 'hungry' | 'sleepy' | 'sad' | 'weak';
+export type Mood = 'happy' | 'content' | 'restless' | 'sleepy' | 'sad' | 'weak';
 
 export function clamp(value: number): number {
   return Math.min(100, Math.max(0, Math.round(value)));
@@ -187,20 +172,6 @@ export function clamp(value: number): number {
 
 export function deriveVitality(s: Omit<Stats, 'vitality'>): number {
   return clamp(0.4 * s.focus + 0.35 * s.momentum + 0.25 * s.sync);
-}
-
-export function deriveHealth(s: {
-  energy?: number;
-  hunger?: number;
-  happiness?: number;
-  focus?: number;
-  momentum?: number;
-  sync?: number;
-}): number {
-  const focus = s.focus ?? s.energy ?? 50;
-  const momentum = s.momentum ?? 100 - (s.hunger ?? 50);
-  const sync = s.sync ?? s.happiness ?? 50;
-  return deriveVitality({ focus, momentum, sync });
 }
 
 function buildStats(momentum: number, sync: number, focus: number): Stats {
@@ -235,7 +206,7 @@ export function feedPet(s: Stats, xp: number, streakBonus = 0): Stats {
 export function moodOf(s: Stats): Mood {
   if (s.vitality <= 20) return 'weak';
   if (s.momentum <= 25 && s.focus <= 25) return 'sleepy';
-  if (s.momentum <= 35) return 'hungry';
+  if (s.momentum <= 35) return 'restless';
   if (s.sync <= 25 && s.momentum >= 50) return 'sad';
   if (s.vitality >= 70 && s.momentum >= 50) return 'happy';
   return 'content';

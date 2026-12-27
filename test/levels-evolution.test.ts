@@ -3,7 +3,6 @@ import {
   MAX_LEVEL,
   levelForXp,
   levelProgress,
-  nextStage,
   stageForLevel,
   xpForLevel,
 } from '../src/pet/mechanics.js';
@@ -46,12 +45,5 @@ describe('evolution', () => {
     expect(stageForLevel(20, 'shipwright').id).toBe('admiral');
     expect(stageForLevel(20, 'hunter').id).toBe('voidwalker');
     expect(stageForLevel(99, 'builder').id).toBe('architect');
-  });
-
-  it('knows the next stage', () => {
-    expect(nextStage(1)?.id).toBe('sprout');
-    expect(nextStage(2, 'builder')?.id).toBe('builder');
-    expect(nextStage(5, 'shipwright')?.id).toBe('admiral');
-    expect(nextStage(20, 'builder')).toBeUndefined();
   });
 });

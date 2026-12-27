@@ -41,29 +41,29 @@ const FACE: Palette = { X: INK, W: '#ffffff', R: '#ff8fab' };
 const EYES: Record<Mood, string[]> = {
   happy: ['WX', 'XX'],
   content: ['WX', 'XX'],
-  hungry: ['WX', 'XX'],
+  restless: ['WX', 'XX'],
   sleepy: ['..', 'XX'],
   sad: ['XX', 'XW'],
-  weak: ['X.', '.X'],
+  weak: ['..', 'XX'],
 };
 
 /** Eyes behind glasses: a single pupil inside each lens. */
 const PUPILS: Record<Mood, string[]> = {
   happy: ['..', '.X'],
   content: ['..', '.X'],
-  hungry: ['..', '.X'],
+  restless: ['..', '.X'],
   sleepy: ['..', 'XX'],
   sad: ['..', 'X.'],
-  weak: ['X.', '.X'],
+  weak: ['..', 'XX'],
 };
 
 const MOUTHS: Record<Mood, string[]> = {
   happy: ['X..X', '.XX.'],
   content: ['.XX.'],
-  hungry: ['.XX.', '.XX.'],
+  restless: ['.XX.', '.XX.'],
   sleepy: ['..X.'],
   sad: ['.XX.', 'X..X'],
-  weak: ['XXXX'],
+  weak: ['.XX.'],
 };
 
 /** A rounded pixel blob with a light top-left and a shaded bottom-right. */
@@ -141,7 +141,7 @@ const SPECS: Record<StageId, StageSpec> = {
         palette: { O: '#0f5f54', G: '#86efac' },
       },
     ],
-    face: { eyeY: 2, leftX: 2, rightX: 6, mouthX: 3, mouthY: 4 },
+    face: { eyeY: 2, leftX: 2, rightX: 6, mouthX: 3, mouthY: 5 },
   },
   builder: {
     body: { w: 12, h: 10 },
@@ -163,7 +163,7 @@ const SPECS: Record<StageId, StageSpec> = {
     accessories: (bx, by, w): Layer[] => [
       {
         x: bx + 2,
-        y: by - 4,
+        y: by - 3,
         rows: ['C...CC...C', '.C..CC..C.', '..CCCCCC..'],
         palette: { C: '#60a5fa' },
       },

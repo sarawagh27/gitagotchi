@@ -123,8 +123,6 @@ function renderTelemetryCards(state: PetState): string {
     const d = addDays(state.lastTickDay, -i);
     weekCommits += state.dailyLog[d]?.commits ?? 0;
   }
-  const totalPRs = state.totals.prsMerged + state.totals.prsOpened;
-  const totalIssues = state.totals.issuesClosed + state.totals.issuesOpened;
 
   const cards = [
     {
@@ -137,7 +135,7 @@ function renderTelemetryCards(state: PetState): string {
     },
     {
       label: 'PULL REQS',
-      val: `${totalPRs}`,
+      val: `${state.totals.prsOpened}`,
       sub: `${state.totals.prsMerged} merged`,
       subColor: '#38bdf8',
       x: 382,
@@ -145,7 +143,7 @@ function renderTelemetryCards(state: PetState): string {
     },
     {
       label: 'ISSUES',
-      val: `${totalIssues}`,
+      val: `${state.totals.issuesOpened}`,
       sub: `${state.totals.issuesClosed} closed`,
       subColor: '#a371f7',
       x: 236,

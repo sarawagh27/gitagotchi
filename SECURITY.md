@@ -2,12 +2,7 @@
 
 ## Supported Versions
 
-We release patches and bug fixes for the current active release of Gitagotchi.
-
-| Version | Supported          |
-| ------- | ------------------ |
-| 0.1.x   | :white_check_mark: |
-| < 0.1.0 | :x:                |
+Only the latest release gets fixes.
 
 ## Reporting a Vulnerability
 
@@ -18,10 +13,7 @@ The security and privacy of users' credentials and GitHub tokens are taken very 
 
 If you discover a security vulnerability within Gitagotchi, please report it privately:
 
-1. **GitHub Security Advisory (Preferred)**:
-   Navigate to the repository's [Security tab](https://github.com/sarawagh27/gitagotchi/security) and click **Report a vulnerability**.
-2. **Email**:
-   Alternatively, contact the maintainer directly at [sarawagh27@users.noreply.github.com](mailto:sarawagh27@users.noreply.github.com).
+Open the repository's [Security tab](https://github.com/sarawagh27/gitagotchi/security) and click **Report a vulnerability**. Only the maintainer can see the report.
 
 ### What to include in your report:
 

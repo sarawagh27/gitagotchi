@@ -1,70 +1,30 @@
-<p align="center">
-  <h1 align="center">👾 Gitagotchi</h1>
-  <p align="center">
-    <strong>Your GitHub activity keeps your virtual pet alive and evolving in your README.</strong>
-  </p>
-  <p align="center">
-    <a href="https://github.com/sarawagh27/gitagotchi/releases"><img src="https://img.shields.io/github/v/release/sarawagh27/gitagotchi?color=7c3aed&label=Release&logo=github" alt="Latest Release"></a>
-    <a href="https://github.com/sarawagh27/gitagotchi/actions/workflows/gitagotchi.yml"><img src="https://github.com/sarawagh27/gitagotchi/actions/workflows/gitagotchi.yml/badge.svg" alt="Gitagotchi Status"></a>
-    <a href="https://github.com/sarawagh27/gitagotchi/actions/workflows/ci.yml"><img src="https://github.com/sarawagh27/gitagotchi/actions/workflows/ci.yml/badge.svg" alt="CI Status"></a>
-    <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-6.x-3178C6?logo=typescript&logoColor=white" alt="TypeScript"></a>
-    <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
-  </p>
-</p>
+# Gitagotchi
 
-<p align="center">
-  <a href="https://github.com/sarawagh27/gitagotchi">
-    <img src="assets/pet.svg" alt="Live Gitagotchi Card" width="560">
-  </a>
-  <br>
-  <sub>⚡ <em>Live preview: Nova (hatched for <a href="https://github.com/sarawagh27">@sarawagh27</a>). Updates automatically every 3 hours.</em></sub>
-</p>
+[![CI](https://github.com/sarawagh27/gitagotchi/actions/workflows/ci.yml/badge.svg)](https://github.com/sarawagh27/gitagotchi/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/sarawagh27/gitagotchi?label=release)](https://github.com/sarawagh27/gitagotchi/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
----
+A pixel pet for your GitHub profile. Your commits, pull requests and issues raise it from an egg, and how you work decides what it becomes.
 
-### [Try the live demo →](https://sarawagh27.github.io/gitagotchi/)
-
-Type any GitHub username and watch the last 90 days raise a pet from an egg, one day at a time.
+**[Try it with any username →](https://sarawagh27.github.io/gitagotchi/)**
 
 [![The live demo, showing a Code Builder pet above a 90-day activity timeline](docs/demo.png)](https://sarawagh27.github.io/gitagotchi/)
 
-_The demo counts commits through GitHub search, so its numbers can differ slightly from a pet that updates on a schedule._
+This is my own pet, redrawn from my activity every few hours:
 
----
+<img src="assets/pet.svg" alt="Sara's Gitagotchi card" width="540">
 
-### ⚡ What is Gitagotchi?
+- **No server.** A scheduled GitHub Action reads your activity and commits a new SVG to your repo.
+- **No guilt.** The pet never dies or starves. If you take a break, it naps.
+- **No runtime dependencies.** The engine, the pixel art and the GitHub client are plain TypeScript.
 
-Gitagotchi is a small, zero-maintenance companion that lives directly inside your GitHub repository.
+## Get your own
 
-Every few hours, a GitHub Action checks your public activity, updates your pet's state in `data/pet.json`, and renders fresh SVGs straight into your repo for your profile README.
+1. Click **[Use this template](https://github.com/sarawagh27/gitagotchi/generate)**, name the repository `gitagotchi` and keep it public. Don't fork: GitHub turns off scheduled workflows in forks.
+2. In your new repository, open **Actions → Gitagotchi → Run workflow**. Your own egg hatches, and after that it updates by itself.
+3. Paste one of these into your profile README, with your username in place of `YOUR_USERNAME`.
 
-- **Reflects how you actually work**: At level 5, your pet branches into an archetype based on your actual Git habits—shipping PRs, squashing bugs late at night, or building out commits.
-- **Real Git telemetry over productivity scores**: No fake hunger mechanics, productivity guilt, or arbitrary scores. It displays real numbers: commits, PRs, issues, streaks, and an authentic 7-day commit track.
-- **7-day commit branch**: An SVG commit track with weekday markers (`S M T W T F S`) reflecting your actual commits over the past week.
-- **Never dies**: If you take time off, your pet rests peacefully. It never starves or guilt-trips you when you return.
-- **Zero server footprint**: 100% TypeScript + GitHub Actions. No servers, no database, no accounts, no auth.
-
----
-
-## ⚡ 60-Second Setup
-
-### 1. Make Your Own Copy
-
-> Click **[Use this template](https://github.com/sarawagh27/gitagotchi/generate)** → **Create a new repository** → name it `gitagotchi` and keep it **public**.
-
-Use the template rather than a fork: GitHub turns off scheduled workflows in forks.
-
-### 2. Hatch Your Pet
-
-> In your new repository, open the **Actions** tab → Click **Gitagotchi** → **Run workflow**.
-
-Your copy starts with a fresh pet of its own. After that it updates every few hours by itself.
-
-### 3. Embed in Your Profile README
-
-Choose a style and replace `YOUR_USERNAME` with your GitHub username:
-
-#### Option A: Mini Companion Sticker _(Compact & clean for profiles)_
+**Small pet with its level**
 
 ```markdown
 <p align="center">
@@ -74,7 +34,7 @@ Choose a style and replace `YOUR_USERNAME` with your GitHub username:
 </p>
 ```
 
-#### Option B: Pure Pet Sprite _(100% transparent pixel sprite)_
+**Just the pet, on a transparent background**
 
 ```markdown
 <p align="center">
@@ -84,7 +44,7 @@ Choose a style and replace `YOUR_USERNAME` with your GitHub username:
 </p>
 ```
 
-#### Option C: Full Activity Card _(Pet sprite, 7-day commit track, and Git telemetry)_
+**Full card with your numbers**
 
 ```markdown
 <p align="center">
@@ -94,7 +54,7 @@ Choose a style and replace `YOUR_USERNAME` with your GitHub username:
 </p>
 ```
 
-### Optional Settings
+### Optional settings
 
 Set these under **Settings → Secrets and variables → Actions → Variables**:
 
@@ -103,116 +63,97 @@ Set these under **Settings → Secrets and variables → Actions → Variables**
 | `PET_NAME`     | `Nova`  | Your pet's name. Set it before the first run.                         |
 | `PET_TIMEZONE` | `UTC`   | When your day starts and ends, as an IANA name such as `Asia/Kolkata` |
 
-### Good to Know
+### Good to know
 
 - Only **public** activity counts, unless you add your own token as a secret named `GITAGOTCHI_TOKEN`.
 - GitHub shares only recent activity, so a new pet starts from there and not from your full history.
 - GitHub can run scheduled workflows late, so an update may take longer than 3 hours.
 - If the workflow can't save the pet, open **Settings → Actions → General** and allow **Read and write permissions**.
 
----
+## What it can become
 
-## 🌿 Evolutionary Branches
+![All eight pets: Egg, Sprout, Code Builder, Shipwright, Night Owl, Grand Architect, Fleet Admiral and Void Walker](docs/evolution.svg)
 
-Your pet branches deterministically based on your actual Git activity when reaching Level 5:
+At level 5 the pet takes one of three paths, and at level 20 it reaches that path's final form. If your habits change, so does the path.
 
-<p align="center">
-  <img src="docs/evolution.svg" alt="Evolution Branches" width="880">
-</p>
+| Your activity                                              | Level 5      | Level 20        |
+| :--------------------------------------------------------- | :----------- | :-------------- |
+| Mostly commits                                             | Code Builder | Grand Architect |
+| At least 25% pull requests                                 | Shipwright   | Fleet Admiral   |
+| At least 25% closed issues or commits from midnight to 5am | Night Owl    | Void Walker     |
 
-| Branch                   | Stage (Lv 1–4)     | Specialization (Lv 5–19) | Ascended Form (Lv 20+) | Deterministic Trigger                                       |
-| :----------------------- | :----------------- | :----------------------- | :--------------------- | :---------------------------------------------------------- |
-| **`feature/builder`**    | 🥚 Egg → 🌱 Sprout | 🔨 **Code Builder**      | 🏛️ **Grand Architect** | Default branch: Steady commits & continuous building        |
-| **`feature/shipwright`** | 🥚 Egg → 🌱 Sprout | ⚓ **Shipwright**        | 👑 **Fleet Admiral**   | PR-driven: ≥ 25% PR activity (opens & merges)               |
-| **`feature/hunter`**     | 🥚 Egg → 🌱 Sprout | 🦉 **Night Owl**         | 🌌 **Void Walker**     | Bug & night-driven: ≥ 25% closed issues or midnight commits |
+<details>
+<summary><strong>XP and achievements</strong></summary>
 
-$$\text{Level } n \text{ requires } 25 \times (n - 1) \times n \text{ total XP}$$
+Reaching level _n_ takes 25 × _n_ × (_n_ − 1) XP. Daily limits mean a hundred tiny commits earn no more than ten.
 
----
+| Action              |        XP | Counted per day |
+| :------------------ | --------: | --------------: |
+| Commit              |        10 |              10 |
+| Pull request opened |        25 |               4 |
+| Pull request merged |        50 |               4 |
+| Issue opened        |         5 |               5 |
+| Issue closed        |        20 |               3 |
+| Repository created  |        75 |               2 |
+| Streak day          |        10 |               1 |
+| Streak milestone    | 50 – 1000 |               1 |
 
-## 📊 Real Git Telemetry
+Milestones are 7, 30, 100 and 365 days. Each achievement adds 25 XP.
 
-Rather than scoring your productivity or treating commits like food pellets, Gitagotchi surfaces real GitHub activity directly on the card:
+| Achievement  | How to unlock it     | Achievement     | How to unlock it                    |
+| :----------- | :------------------- | :-------------- | :---------------------------------- |
+| First Commit | Make a commit        | Centurion       | 100 commits                         |
+| First PR     | Open a pull request  | Repo Collector  | Create 10 repositories              |
+| First Merge  | Merge a pull request | Night Owl       | 5 commits between midnight and 5am  |
+| Warming Up   | 3-day streak         | Weekend Warrior | Active on a Saturday and the Sunday |
+| Week Warrior | 7-day streak         | PR Machine      | Open 25 pull requests               |
+| Unstoppable  | 30-day streak        | Bug Hunter      | Close 10 issues                     |
 
-- 🔨 **Commits**: Total all-time commits and your past 7 days volume.
-- 🔀 **Pull Requests**: Total PRs opened and total PRs merged.
-- 🐛 **Issues**: Total issues opened and closed.
-- 🔥 **Streak**: Current consecutive active days and your all-time best streak.
+</details>
 
-The pet's mood and speech bubble naturally reflect these events without nagging or productivity guilt.
+## How it works
 
-### XP Engine (Anti-Abuse Daily Caps)
-
-| Action                  |        XP        | Daily Cap                                       |
-| :---------------------- | :--------------: | :---------------------------------------------- |
-| **Commit**              |      `+10`       | 10 commits / day _(100 XP max)_                 |
-| **Pull Request Opened** |      `+25`       | 4 PRs / day _(100 XP max)_                      |
-| **Pull Request Merged** |      `+50`       | 4 merges / day _(200 XP max)_                   |
-| **Issue Opened**        |       `+5`       | 5 issues / day _(25 XP max)_                    |
-| **Issue Closed**        |      `+20`       | 3 issues / day _(60 XP max)_                    |
-| **Repo Created**        |      `+75`       | 2 repos / day _(150 XP max)_                    |
-| **Daily Streak**        |      `+10`       | Daily streak bonus (2+ consecutive active days) |
-| **Streak Milestones**   | `+50` to `+1000` | Milestone bursts at 7, 30, 100, and 365 days    |
-
----
-
-## 🏆 Unlockable Achievements
-
-| Achievement      | Requirement          | Badge | Achievement         | Requirement                  | Badge |
-| :--------------- | :------------------- | :---: | :------------------ | :--------------------------- | :---: |
-| **First Commit** | 1 commit             |  🌱   | **Centurion**       | 100 total commits            |  💯   |
-| **First PR**     | Open 1 PR            |  🔀   | **Repo Collector**  | Create 10 repositories       |  📦   |
-| **First Merge**  | Merge 1 PR           |  🚀   | **Night Owl**       | 5 commits between 12am – 5am |  🦉   |
-| **Warming Up**   | 3-day active streak  |  🔥   | **Weekend Warrior** | Active on Saturday & Sunday  |  🏖️   |
-| **Week Warrior** | 7-day active streak  |  ⚡   | **PR Machine**      | Open 25 pull requests        |  ⚙️   |
-| **Unstoppable**  | 30-day active streak |  🛡️   | **Bug Hunter**      | Close 10 issues              |  🐛   |
-
----
-
-## 🏗️ Architecture
-
-```text
-GitHub Activity API ──▶ Event Normalizer ──▶ Pure Simulation Engine ──▶ data/pet.json
-                                                        │
-                                                        └──▶ SVG Renderer ──▶ assets/pet.svg
+```mermaid
+flowchart LR
+  A[GitHub API] --> B[Activity events] --> C["simulate()"]
+  D[(pet.json)] --> C
+  C --> D
+  C --> E[SVG card]
 ```
 
-- **Pure & Deterministic**: `simulation.ts` is network-free and completely deterministic. State + Events = Next State.
-- **Smart Commits**: The workflow compares cached diffs and only creates a Git commit if stats or sprites changed.
+`simulate()` is a pure function: the saved pet, new activity and the current time go in, and the next pet comes out. That shaped most of the project:
 
----
+- **The demo and the Action share one engine.** The demo replays 90 days by calling `simulate()` once per day in the browser. A test checks that this gives the same XP, totals and streak as a single run.
+- **Running it twice is safe.** The pet remembers which events it has counted, and the same pet always draws the same SVG, so a run with nothing new makes no commit.
+- **Counting commits took some work.** GitHub no longer says how many commits a push contains. The Action compares the before and after of each push, ten at a time, and counts each commit once even if it is pushed to several branches.
+- **Strangers can fake commits.** Anyone can publish commits under your name, even dated 2060. The demo limits its search to the last 90 days and skips the duplicates that forks create.
 
-## 💻 Local Testing & Offline Demo
+| Path                                           | What's there                    |
+| :--------------------------------------------- | :------------------------------ |
+| [`src/simulation.ts`](src/simulation.ts)       | The engine                      |
+| [`src/pet/mechanics.ts`](src/pet/mechanics.ts) | Levels, XP, streaks and moods   |
+| [`src/github/`](src/github)                    | API client and activity parsing |
+| [`src/svg/`](src/svg)                          | Pixel art and card drawing      |
+| [`site/`](site)                                | The live demo                   |
+
+## Run it locally
+
+You need Node.js 22.12 or newer.
 
 ```bash
-# Clone and install
 git clone https://github.com/sarawagh27/gitagotchi.git
 cd gitagotchi
 npm install
 
-# Generate offline demo card (writes to out/demo.svg)
-npm run dev
-
-# Run the live demo page
-npm run site
-
-# Run unit tests
-npm test
-
-# Full verification (types + lint + format + tests + demo build)
-npm run check
+npm run site   # the live demo page
+npm run dev    # draw a sample pet to out/demo.svg
+npm run check  # types, lint, formatting, tests and demo build
 ```
 
----
+The demo counts commits through GitHub search, so its numbers can differ from a pet that updates on a schedule.
 
-## 📦 Releases
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Check the [Releases](https://github.com/sarawagh27/gitagotchi/releases) page for changelogs and release notes.
-
-- **[v0.1.0](https://github.com/sarawagh27/gitagotchi/releases/tag/v0.1.0)** — Initial Release: Hatch Nova, 6 evolution stages, 12 achievements, and automated GitHub Actions updater.
-
----
-
-## 📄 License
+## License
 
 [MIT](LICENSE) © [Sara Wagh](https://github.com/sarawagh27)

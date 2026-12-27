@@ -255,6 +255,9 @@ footer {
     padding: 0 0 1rem;
     gap: 1.1rem;
   }
+  #speech {
+    font-size: 1.25rem;
+  }
   #sprite {
     width: min(68vw, 34svh);
   }

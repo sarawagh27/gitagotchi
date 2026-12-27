@@ -9,7 +9,7 @@ First off, thank you for considering contributing to Gitagotchi! ✨ Projects li
 Gitagotchi is intentionally designed with specific architectural constraints:
 
 1. **Zero Runtime Dependencies**: Keep the engine lightweight and secure.
-2. **Pure & Deterministic**: The simulation engine (`src/engine/simulation.ts`) must remain pure—given state, events, and a clock timestamp, output must be 100% deterministic with no side-effects or network calls.
+2. **Pure & Deterministic**: The simulation engine (`src/simulation.ts`) must remain pure—given state, events, and a clock timestamp, output must be 100% deterministic with no side-effects or network calls.
 3. **No External Assets**: All pixel sprites and cards are generated mathematically as pure vector SVGs.
 
 ---
@@ -18,7 +18,7 @@ Gitagotchi is intentionally designed with specific architectural constraints:
 
 ### Prerequisites
 
-- **Node.js**: v20 or higher
+- **Node.js**: v22.12 or higher
 - **npm**: v10 or higher
 - **Git**
 
@@ -32,8 +32,11 @@ cd gitagotchi
 # Install development dependencies
 npm install
 
-# Test the offline demo
+# Draw a sample pet to out/demo.svg
 npm run dev
+
+# Open the live demo page
+npm run site
 ```
 
 ---
@@ -46,7 +49,7 @@ Before submitting a Pull Request, ensure that the full verification suite passes
 # Run Vitest unit tests
 npm test
 
-# Run full project checks (types + lint + format + tests)
+# Run full project checks (types + lint + format + tests + demo build)
 npm run check
 ```
 
@@ -71,7 +74,7 @@ npm run format
 4. **Ensure `npm run check` passes** with 0 errors.
 5. **Commit your changes** using conventional commit messages:
    - `feat: add night-owl streak bonus`
-   - `fix: correct hunger calculation on month boundaries`
+   - `fix: correct streaks across month boundaries`
    - `docs: update setup instructions in README`
 6. **Push to your fork**:
    ```bash
