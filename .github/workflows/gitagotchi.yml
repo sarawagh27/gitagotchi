@@ -5,9 +5,9 @@ on:
     - cron: '17 */3 * * *' # every 3 hours
   workflow_dispatch:
 
-# Only the permission needed to commit the pet back to the repo.
 permissions:
-  contents: write
+  contents: write # save the pet
+  actions: write # keep the schedule on
 
 # Never run two updates at once.
 concurrency:
@@ -28,6 +28,16 @@ jobs:
 
       - run: npm ci
 
+      # The pet lives alone on the `pet` branch, so main only has real work. If GitHub can't be
+      # reached this fails, rather than hatching a new pet over the old one.
+      - name: Load the pet
+        run: |
+          found=$(git ls-remote --heads origin refs/heads/pet)
+          if [ -n "$found" ]; then
+            git fetch --quiet --depth=1 origin +refs/heads/pet:refs/remotes/origin/pet
+            git restore --source=origin/pet -- data assets
+          fi
+
       - name: Update the pet
         run: npm run tick
         env:
@@ -37,15 +47,22 @@ jobs:
           PET_NAME: ${{ vars.PET_NAME }}
           PET_TIMEZONE: ${{ vars.PET_TIMEZONE }}
 
-      - name: Commit changes
+      - name: Save the pet
         run: |
           git config user.name "gitagotchi[bot]"
           git config user.email "gitagotchi[bot]@users.noreply.github.com"
-          git add data/pet.json assets/pet.svg assets/pet-mini.svg assets/pet-sprite.svg
-          if git diff --cached --quiet; then
-            echo "Nothing changed, no commit."
+          git checkout --quiet --orphan pet
+          git rm -r --quiet --cached .
+          git add --force data assets
+          if git rev-parse --quiet --verify origin/pet && git diff --cached --quiet origin/pet; then
+            echo "Nothing changed, nothing to save."
             exit 0
           fi
-          git commit -m "chore(pet): update pet"
-          git pull --rebase --quiet # in case something was pushed during this run
-          git push
+          git commit --quiet -m "chore(pet): update pet"
+          git push --force origin pet
+
+      # GitHub turns off schedules after 60 days without activity in a repository.
+      - name: Keep the schedule on
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/gitagotchi.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

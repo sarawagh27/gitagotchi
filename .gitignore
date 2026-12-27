@@ -6,3 +6,7 @@ coverage
 .env.*
 *.log
 .vercel
+.env*
+# Your pet lives on the `pet` branch
+/assets
+/data

@@ -12,9 +12,9 @@ A pixel pet for your GitHub profile. Your commits, pull requests and issues rais
 
 This is my own pet, redrawn from my activity every few hours:
 
-<img src="assets/pet.svg" alt="Sara's Gitagotchi card" width="540">
+<img src="https://raw.githubusercontent.com/sarawagh27/gitagotchi/pet/assets/pet.svg" alt="Sara's Gitagotchi card" width="540">
 
-- **No server.** A scheduled GitHub Action reads your activity and commits a new SVG to your repo.
+- **No server.** A scheduled GitHub Action reads your activity and saves a new SVG in your repo, on its own `pet` branch.
 - **No guilt.** The pet never dies or starves. If you take a break, it naps.
 - **No runtime dependencies.** The engine, the pixel art and the GitHub client are plain TypeScript.
 
@@ -29,7 +29,7 @@ This is my own pet, redrawn from my activity every few hours:
 ```markdown
 <p align="center">
   <a href="https://github.com/YOUR_USERNAME/gitagotchi">
-    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/gitagotchi/main/assets/pet-mini.svg" alt="Gitagotchi" width="130">
+    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/gitagotchi/pet/assets/pet-mini.svg" alt="Gitagotchi" width="130">
   </a>
 </p>
 ```
@@ -39,7 +39,7 @@ This is my own pet, redrawn from my activity every few hours:
 ```markdown
 <p align="center">
   <a href="https://github.com/YOUR_USERNAME/gitagotchi">
-    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/gitagotchi/main/assets/pet-sprite.svg" alt="Gitagotchi" width="105">
+    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/gitagotchi/pet/assets/pet-sprite.svg" alt="Gitagotchi" width="105">
   </a>
 </p>
 ```
@@ -49,7 +49,7 @@ This is my own pet, redrawn from my activity every few hours:
 ```markdown
 <p align="center">
   <a href="https://github.com/YOUR_USERNAME/gitagotchi">
-    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/gitagotchi/main/assets/pet.svg" alt="Gitagotchi Card" width="540">
+    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/gitagotchi/pet/assets/pet.svg" alt="Gitagotchi Card" width="540">
   </a>
 </p>
 ```
