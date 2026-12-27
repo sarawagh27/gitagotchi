@@ -2,7 +2,7 @@ import { loadConfig, type Config } from './config.js';
 import { demoPet } from './demo.js';
 import { simulate, markEventsSeen } from './simulation.js';
 import { GitagotchiError, RateLimitError, redactSecrets } from './errors.js';
-import { fetchUserEvents, toActivityEvents } from './github/activity.js';
+import { fetchUserEvents, resolvePushCounts, toActivityEvents } from './github/activity.js';
 import { GitHubClient } from './github/client.js';
 import { createPet, serializePetState } from './pet/pet.js';
 import { chooseMessage } from './pet/personality.js';
@@ -46,7 +46,8 @@ async function runTick(config: Config, dryRun: boolean): Promise<void> {
 
   const existing = await readState(config.statePath);
   const client = new GitHubClient({ token: config.token, baseUrl: config.apiUrl });
-  const events = toActivityEvents(await fetchUserEvents(client, config.username));
+  const raw = await fetchUserEvents(client, config.username);
+  const events = toActivityEvents(await resolvePushCounts(client, raw));
   if (events.length === 0) console.log('No recent public activity found.');
 
   const hatching = existing === undefined;

@@ -1,4 +1,5 @@
 import type { ActivityEvent, ActivityKind } from '../pet/types.js';
+import { GitHubApiError } from '../errors.js';
 import type { GitHubClient } from './client.js';
 
 /** The subset of the GitHub events payload we read. */
@@ -6,10 +7,13 @@ export interface RawGitHubEvent {
   id: string;
   type: string;
   created_at: string;
+  repo?: { name: string };
   payload?: {
     action?: string;
     size?: number;
     distinct_size?: number;
+    before?: string;
+    head?: string;
     ref_type?: string;
     pull_request?: { merged?: boolean };
   };
@@ -17,6 +21,7 @@ export interface RawGitHubEvent {
 
 const PAGE_SIZE = 100;
 const MAX_PAGES = 3; // the events API only exposes the latest 300 events
+const LOOKUP_BATCH = 10;
 
 function pushCount(payload: NonNullable<RawGitHubEvent['payload']>): number {
   return payload.distinct_size ?? payload.size ?? 0;
@@ -29,7 +34,11 @@ function normalize(event: RawGitHubEvent): { kind: ActivityKind; count: number }
       return { kind: 'commit', count: pushCount(payload) };
     case 'PullRequestEvent':
       if (payload.action === 'opened') return { kind: 'pr_opened', count: 1 };
-      if (payload.action === 'closed' && payload.pull_request?.merged) {
+      // GitHub now sends 'merged'; older payloads used 'closed' plus a merged flag.
+      if (
+        payload.action === 'merged' ||
+        (payload.action === 'closed' && payload.pull_request?.merged)
+      ) {
         return { kind: 'pr_merged', count: 1 };
       }
       return undefined;
@@ -44,16 +53,79 @@ function normalize(event: RawGitHubEvent): { kind: ActivityKind; count: number }
   }
 }
 
-/** Raw GitHub events -> engine events. Unknown or zero-count events are dropped. */
+/**
+ * Raw GitHub events -> engine events. Unknown events are dropped; zero-count ones are kept so the
+ * engine can mark them seen.
+ */
 export function toActivityEvents(raw: RawGitHubEvent[]): ActivityEvent[] {
   const events: ActivityEvent[] = [];
   for (const event of raw) {
     const normalized = normalize(event);
-    if (normalized && normalized.count > 0) {
+    if (normalized) {
       events.push({ id: event.id, at: event.created_at, ...normalized });
     }
   }
   return events;
+}
+
+interface Comparison {
+  total_commits: number;
+  commits: { sha: string }[];
+}
+
+async function compare(
+  client: GitHubClient,
+  repo: string,
+  before: string,
+  head: string,
+): Promise<Comparison> {
+  try {
+    return await client.getJson<Comparison>(`/repos/${repo}/compare/${before}...${head}`);
+  } catch (error) {
+    // New branch, rewritten history, or deleted repo: all we know is that `head` was pushed.
+    if (error instanceof GitHubApiError && (error.status === 404 || error.status === 422)) {
+      return { total_commits: 1, commits: [{ sha: head }] };
+    }
+    throw error;
+  }
+}
+
+/**
+ * GitHub no longer includes commit counts in push events, so look them up. Each commit counts once,
+ * on its earliest push, even if it is later pushed to another branch.
+ *
+ * Already-counted pushes are looked up again on purpose: their commits are what later pushes are
+ * de-duplicated against. That is at most 300 requests a run.
+ */
+export async function resolvePushCounts(
+  client: GitHubClient,
+  raw: RawGitHubEvent[],
+): Promise<RawGitHubEvent[]> {
+  const lookups = raw.flatMap((event) => {
+    const { before, head, size, distinct_size } = event.payload ?? {};
+    if (event.type !== 'PushEvent' || !event.repo || !before || !head) return [];
+    if ((distinct_size ?? size) !== undefined) return [];
+    return [{ event, repo: event.repo.name, before, head }];
+  });
+  lookups.sort((a, b) => a.event.created_at.localeCompare(b.event.created_at));
+
+  const seen = new Set<string>();
+  const resolved = new Map<string, RawGitHubEvent>();
+  for (let i = 0; i < lookups.length; i += LOOKUP_BATCH) {
+    const batch = lookups.slice(i, i + LOOKUP_BATCH);
+    const comparisons = await Promise.all(
+      batch.map(({ repo, before, head }) => compare(client, repo, before, head)),
+    );
+    comparisons.forEach(({ total_commits, commits }, j) => {
+      const { event } = batch[j];
+      const fresh = commits.filter(({ sha }) => !seen.has(sha));
+      for (const { sha } of fresh) seen.add(sha);
+      // Large comparisons list only some commits; count the unlisted ones as new.
+      const count = fresh.length + (total_commits - commits.length);
+      resolved.set(event.id, { ...event, payload: { ...event.payload, distinct_size: count } });
+    });
+  }
+  return raw.map((event) => resolved.get(event.id) ?? event);
 }
 
 export async function fetchUserEvents(
