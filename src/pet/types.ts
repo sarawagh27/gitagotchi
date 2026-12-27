@@ -79,6 +79,8 @@ export interface UnlockedAchievement {
 
 export interface PetState {
   version: typeof STATE_VERSION;
+  /** GitHub user this pet belongs to. Missing in files saved before owners were recorded. */
+  owner?: string;
   name: string;
   species: string;
   branch: BranchArchetype;

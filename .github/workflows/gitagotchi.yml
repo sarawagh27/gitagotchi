@@ -47,4 +47,5 @@ jobs:
             exit 0
           fi
           git commit -m "chore(pet): update pet"
+          git pull --rebase --quiet # in case something was pushed during this run
           git push

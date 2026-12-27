@@ -35,6 +35,22 @@ export function createPet(
   };
 }
 
+/**
+ * Pick the pet to update. A copied repo still contains the original owner's saved pet, so a pet
+ * that belongs to someone else is replaced by a fresh one.
+ */
+export function petFor(
+  saved: PetState | undefined,
+  username: string,
+  name: string,
+  today: string,
+): { pet: PetState; hatching: boolean } {
+  const theirs = saved?.owner && saved.owner.toLowerCase() !== username.toLowerCase();
+  const hatching = !saved || Boolean(theirs);
+  const { version, ...rest } = hatching ? createPet(name, today) : saved;
+  return { pet: { version, ...rest, owner: username }, hatching };
+}
+
 export function serializePetState(state: PetState): string {
   return `${JSON.stringify(state, null, 2)}\n`;
 }
@@ -120,6 +136,7 @@ export function parsePetState(input: unknown): PetState {
 
   return {
     version: STATE_VERSION,
+    ...(raw.owner === undefined ? {} : { owner: asString(raw.owner, 'owner') }),
     name: asString(raw.name, 'name'),
     species: asString(raw.species ?? 'blob', 'species'),
     branch,
