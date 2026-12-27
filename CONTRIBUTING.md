@@ -82,6 +82,8 @@ npm run format
    ```
 7. **Open a Pull Request** against `sarawagh27/gitagotchi:main` using our PR template.
 
+Once merged to `main`, changes go live on [gitagotchi.vercel.app](https://gitagotchi.vercel.app/) automatically.
+
 ---
 
 ## 💡 Ideas for Contributions
