@@ -4,29 +4,49 @@
   "name": "Nova",
   "species": "blob",
   "branch": "builder",
-  "xp": 100,
-  "level": 2,
+  "xp": 940,
+  "level": 6,
   "stats": {
-    "vitality": 0,
-    "momentum": 0,
-    "sync": 0,
-    "focus": 0
+    "vitality": 100,
+    "momentum": 100,
+    "sync": 100,
+    "focus": 100
   },
-  "streak": 0,
-  "longestStreak": 1,
+  "streak": 5,
+  "longestStreak": 5,
   "totals": {
-    "commits": 0,
-    "prsOpened": 3,
-    "prsMerged": 0,
+    "commits": 45,
+    "prsOpened": 6,
+    "prsMerged": 4,
     "issuesOpened": 0,
     "issuesClosed": 0,
     "reposCreated": 0,
-    "nightCommits": 0
+    "nightCommits": 9
   },
   "achievements": [
     {
       "id": "FIRST_PR",
       "unlockedOn": "2026-10-10"
+    },
+    {
+      "id": "FIRST_COMMIT",
+      "unlockedOn": "2026-12-27"
+    },
+    {
+      "id": "FIRST_MERGE",
+      "unlockedOn": "2026-12-27"
+    },
+    {
+      "id": "THREE_DAY_STREAK",
+      "unlockedOn": "2026-12-27"
+    },
+    {
+      "id": "NIGHT_OWL",
+      "unlockedOn": "2026-12-27"
+    },
+    {
+      "id": "WEEKEND_WARRIOR",
+      "unlockedOn": "2026-12-27"
     }
   ],
   "lastTickDay": "2026-12-27",
@@ -42,9 +62,59 @@
       "streakAwarded": true
     },
     "2026-12-25": {
-      "commits": 0,
+      "commits": 10,
       "prsOpened": 1,
+      "prsMerged": 1,
+      "issuesOpened": 0,
+      "issuesClosed": 0,
+      "reposCreated": 0,
+      "nightCommits": 2,
+      "streakAwarded": true
+    },
+    "2026-12-11": {
+      "commits": 4,
+      "prsOpened": 0,
       "prsMerged": 0,
+      "issuesOpened": 0,
+      "issuesClosed": 0,
+      "reposCreated": 0,
+      "nightCommits": 0,
+      "streakAwarded": true
+    },
+    "2026-12-23": {
+      "commits": 8,
+      "prsOpened": 0,
+      "prsMerged": 0,
+      "issuesOpened": 0,
+      "issuesClosed": 0,
+      "reposCreated": 0,
+      "nightCommits": 2,
+      "streakAwarded": true
+    },
+    "2026-12-24": {
+      "commits": 9,
+      "prsOpened": 0,
+      "prsMerged": 0,
+      "issuesOpened": 0,
+      "issuesClosed": 0,
+      "reposCreated": 0,
+      "nightCommits": 5,
+      "streakAwarded": true
+    },
+    "2026-12-26": {
+      "commits": 14,
+      "prsOpened": 0,
+      "prsMerged": 0,
+      "issuesOpened": 0,
+      "issuesClosed": 0,
+      "reposCreated": 0,
+      "nightCommits": 0,
+      "streakAwarded": true
+    },
+    "2026-12-27": {
+      "commits": 0,
+      "prsOpened": 3,
+      "prsMerged": 3,
       "issuesOpened": 0,
       "issuesClosed": 0,
       "reposCreated": 0,
@@ -55,6 +125,44 @@
   "seenEventIds": [
     "16899917019",
     "16905489494",
-    "24769780485"
+    "24769780485",
+    "29859663095",
+    "29831752054",
+    "29901410565",
+    "29834769074",
+    "29838268400",
+    "29857494198",
+    "31079011268",
+    "31015203637",
+    "31174180974",
+    "31124845956",
+    "31152360728",
+    "31149237217",
+    "31186141820",
+    "31181155775",
+    "31196479516",
+    "31215860676",
+    "31100208863",
+    "31196315672",
+    "31233724748",
+    "31235032547",
+    "31195706112",
+    "24774058958",
+    "31299238763",
+    "31215373184",
+    "31248926986",
+    "31287832989",
+    "31339731183",
+    "31353324786",
+    "31459766537",
+    "31390611327",
+    "31367776598",
+    "31392267480",
+    "25049958443",
+    "25050093702",
+    "25050380944",
+    "25050437152",
+    "25051218102",
+    "25051519186"
   ]
 }
