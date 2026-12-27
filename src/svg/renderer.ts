@@ -292,7 +292,7 @@ export function renderPetMiniSvg(state: PetState): string {
 <circle cx="90" cy="85" r="70" fill="url(#mini-glow)"/>
 <ellipse cx="90" cy="160" rx="46" ry="6" fill="#000" opacity="0.35"/>
 <g transform="translate(10 0)" shape-rendering="crispEdges"><g class="bob">${sprite}</g></g>
-<rect x="${90 - pillW / 2}" y="174" width="${pillW}" height="24" rx="12" fill="${accent}" fill-opacity="0.14" stroke="${accent}" stroke-opacity="0.5"/>
+<rect x="${90 - pillW / 2}" y="174" width="${pillW}" height="24" rx="12" fill="#0d1117" stroke="${accent}" stroke-opacity="0.5"/>
 <text x="90" y="190" font-size="11" font-weight="700" letter-spacing="1" fill="${accent}" text-anchor="middle">${escapeXml(pillText)}</text>
 </svg>
 `;

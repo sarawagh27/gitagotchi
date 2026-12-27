@@ -1,3 +1,4 @@
+import { dayKey } from '../dates.js';
 import type { ActivityEvent, ActivityKind } from '../pet/types.js';
 import { GitHubApiError } from '../errors.js';
 import type { GitHubClient } from './client.js';
@@ -19,6 +20,7 @@ export interface RawGitHubEvent {
   };
 }
 
+const DAY_MS = 86_400_000;
 const PAGE_SIZE = 100;
 const MAX_PAGES = 3; // the events API only exposes the latest 300 events
 const LOOKUP_BATCH = 10;
@@ -131,11 +133,13 @@ export async function resolvePushCounts(
 export async function fetchUserEvents(
   client: GitHubClient,
   username: string,
+  /** With the user's own token, 'events' includes private activity. */
+  feed: 'events' | 'events/public' = 'events',
 ): Promise<RawGitHubEvent[]> {
   const all: RawGitHubEvent[] = [];
   for (let page = 1; page <= MAX_PAGES; page++) {
     const batch = await client.getJson<RawGitHubEvent[]>(
-      `/users/${encodeURIComponent(username)}/events`,
+      `/users/${encodeURIComponent(username)}/${feed}`,
       { per_page: PAGE_SIZE, page },
     );
     all.push(...batch);
@@ -149,8 +153,8 @@ interface CommitSearch {
 }
 
 /**
- * Commits by author through search. The live demo uses this because looking up every push, as the
- * scheduled run does, would use up a visitor's 60 requests an hour. It covers default branches only.
+ * Public commits by author through search. Looking up every push, as the scheduled run does, takes
+ * too many requests for the live demo and the one-line pets. It covers default branches only.
  *
  * `from` and `to` are YYYY-MM-DD. `to` matters: anyone can publish commits under someone else's
  * name dated decades ahead, and those would otherwise fill the results.
@@ -165,7 +169,7 @@ export async function searchCommits(
   let complete = false;
   for (let page = 1; page <= MAX_PAGES && !complete; page++) {
     const query = {
-      q: `author:${username} author-date:${from}..${to}`,
+      q: `is:public author:${username} author-date:${from}..${to}`,
       sort: 'author-date',
       per_page: PAGE_SIZE,
       page,
@@ -185,4 +189,22 @@ export async function searchCommits(
     complete = items.length < PAGE_SIZE;
   }
   return { commits: [...bySha.values()], complete };
+}
+
+/** Everything public from the last `days` days, in a handful of requests. */
+export async function recentActivity(
+  client: GitHubClient,
+  username: string,
+  days: number,
+  now: Date,
+): Promise<{ events: ActivityEvent[]; complete: boolean }> {
+  const from = dayKey(new Date(now.getTime() - days * DAY_MS), 'UTC');
+  const to = dayKey(new Date(now.getTime() + DAY_MS), 'UTC'); // some time zones are ahead
+  const search = searchCommits(client, username, from, to);
+  search.catch(() => {}); // reported below, after the clearer "no such user" from the feed
+  const raw = await fetchUserEvents(client, username, 'events/public');
+  const { commits, complete } = await search;
+  // Pushes are left out because the search already lists their commits.
+  const others = toActivityEvents(raw).filter((event) => event.kind !== 'commit');
+  return { events: [...commits, ...others], complete };
 }

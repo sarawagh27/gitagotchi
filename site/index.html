@@ -76,14 +76,26 @@
       <section class="card">
         <div>
           <h2>Put it on your profile</h2>
+          <div id="one-line">
+            <p>Paste this line into your profile README. That's the whole setup.</p>
+            <form id="styles">
+              <label><input type="radio" name="style" value="card" checked /> Full card</label>
+              <label><input type="radio" name="style" value="mini" /> Pet and level</label>
+              <label><input type="radio" name="style" value="sprite" /> Just the pet</label>
+            </form>
+            <div class="copy">
+              <code id="snippet"></code>
+              <button id="copy" type="button">Copy</button>
+            </div>
+          </div>
           <p>
-            Copy the repo and a GitHub Action redraws this card every few hours from your real
-            activity. No server, no account, and the pet never dies.
+            Want a pet that remembers more than 90 days? Keep it in your own repo, and a GitHub
+            Action updates it every few hours.
           </p>
           <a class="button" href="https://github.com/sarawagh27/gitagotchi/generate">
             Use the template
           </a>
-          <a href="https://github.com/sarawagh27/gitagotchi#-60-second-setup">Setup guide</a>
+          <a href="https://github.com/sarawagh27/gitagotchi#get-your-own">Setup guide</a>
         </div>
         <img id="card" alt="" width="540" height="300" />
       </section>

@@ -1,8 +1,7 @@
 import { USERNAME_RE } from '../src/config.js';
-import { dayKey } from '../src/dates.js';
 import { demoEvents } from '../src/demo.js';
 import { GitHubApiError, RateLimitError } from '../src/errors.js';
-import { fetchUserEvents, searchCommits, toActivityEvents } from '../src/github/activity.js';
+import { recentActivity } from '../src/github/activity.js';
 import { GitHubClient } from '../src/github/client.js';
 import { STAGES, stageForLevel, type StageId } from '../src/pet/mechanics.js';
 import { chooseMessage } from '../src/pet/personality.js';
@@ -41,8 +40,12 @@ const client = new GitHubClient({
   fetchImpl: (url, init) => fetch(url, init), // browsers reject fetch called as a method
 });
 
+// GitHub Pages can't run the pet server, so the one-line snippet only shows where it can.
+const hasServer = !location.hostname.endsWith('.github.io');
+
+let owner = '';
 let history: PetState[] = [];
-let timer: number | undefined;
+let timer: ReturnType<typeof setInterval> | undefined;
 let drawn = '';
 
 function show(index: number): void {
@@ -92,7 +95,18 @@ function start(): void {
   }, FRAME_MS);
 }
 
-function load(events: ActivityEvent[], owner: string, now: Date): void {
+function snippet(): void {
+  const style = new FormData($<HTMLFormElement>('styles')).get('style');
+  const url = new URL('api', location.href);
+  url.searchParams.set('user', owner);
+  if (style !== 'card') url.searchParams.set('style', String(style));
+  $('snippet').textContent =
+    `[![My Gitagotchi](${url})](${new URL('.', location.href)}?user=${owner})`;
+  if (hasServer) $<HTMLImageElement>('card').src = String(url);
+}
+
+function load(events: ActivityEvent[], username: string, now: Date): void {
+  owner = username;
   history = replay('Nova', events, DAYS, { now, timeZone });
   const today = history[DAYS - 1];
 
@@ -113,6 +127,8 @@ function load(events: ActivityEvent[], owner: string, now: Date): void {
   const card = $<HTMLImageElement>('card');
   card.src = `data:image/svg+xml,${encodeURIComponent(renderPetSvg(today, { message, owner }))}`;
   card.alt = `Profile card: level ${today.level} ${stageForLevel(today.level, today.branch).title}`;
+
+  if (hasServer && username !== 'you') snippet();
 
   delete sprite.dataset.stage;
   slider.value = '0';
@@ -147,13 +163,7 @@ async function lookUp(username: string): Promise<boolean> {
   status.textContent = `Reading ${username}'s public activity.`;
   try {
     const now = new Date();
-    const from = dayKey(new Date(now.getTime() - DAYS * 86_400_000), 'UTC');
-    const to = dayKey(new Date(now.getTime() + 86_400_000), 'UTC'); // some time zones are ahead
-    const raw = await fetchUserEvents(client, username);
-    const { commits, complete } = await searchCommits(client, username, from, to);
-    // Pushes are left out because the search already lists their commits.
-    const others = toActivityEvents(raw).filter((event) => event.kind !== 'commit');
-    const events = [...commits, ...others];
+    const { events, complete } = await recentActivity(client, username, DAYS, now);
     load(events, username, now);
     status.textContent = events.length
       ? `The last ${DAYS} days of ${username}'s public work, one day at a time.`
@@ -174,6 +184,13 @@ form.addEventListener('submit', async (event) => {
   if (await lookUp(username)) {
     window.history.replaceState(null, '', `?user=${encodeURIComponent(username)}`);
   }
+});
+$('one-line').hidden = !hasServer;
+$('styles').addEventListener('change', snippet);
+$('copy').addEventListener('click', async () => {
+  await navigator.clipboard.writeText($('snippet').textContent ?? '');
+  $('copy').textContent = 'Copied';
+  setTimeout(() => ($('copy').textContent = 'Copy'), 1500);
 });
 play.addEventListener('click', () => (timer === undefined ? start() : stop()));
 slider.addEventListener('input', () => {

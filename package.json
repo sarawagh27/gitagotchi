@@ -12,14 +12,14 @@
     "tick": "tsx src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "typecheck": "tsc --noEmit && tsc -p site",
+    "typecheck": "tsc --noEmit && tsc -p site && tsc -p api",
     "test": "vitest run",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "gallery": "tsx scripts/gallery.ts",
     "site": "vite site",
-    "site:build": "vite build site --base ./",
+    "site:build": "vite build site",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run site:build"
   },
   "devDependencies": {

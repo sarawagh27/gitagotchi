@@ -53,7 +53,9 @@ describe('searchCommits', () => {
       commits: [{ id: 'abc', kind: 'commit', at: '2026-03-01T04:30:00.000Z', count: 1 }],
       complete: true,
     });
-    expect(urls[0].searchParams.get('q')).toBe('author:octocat author-date:2026-02-01..2026-03-01');
+    expect(urls[0].searchParams.get('q')).toBe(
+      'is:public author:octocat author-date:2026-02-01..2026-03-01',
+    );
   });
 
   it('keeps the first page when GitHub limits the second', async () => {
