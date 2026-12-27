@@ -5,6 +5,10 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      # One PR for routine updates; separate ones conflict in package.json.
+      minor-and-patch:
+        update-types: ['minor', 'patch']
     ignore:
       # typescript-eslint only supports TypeScript below 6.1. Remove this once it supports 7.
       - dependency-name: typescript
