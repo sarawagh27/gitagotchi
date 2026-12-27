@@ -6,19 +6,37 @@
 
 A pixel pet for your GitHub profile. Your commits, pull requests and issues raise it from an egg, and how you work decides what it becomes.
 
-**[Try it with any username →](https://sarawagh27.github.io/gitagotchi/)**
+**[Try it with any username →](https://gitagotchi.vercel.app/)**
 
-[![The live demo, showing a Code Builder pet above a 90-day activity timeline](docs/demo.png)](https://sarawagh27.github.io/gitagotchi/)
+[![The live demo, showing a Code Builder pet above a 90-day activity timeline](docs/demo.png)](https://gitagotchi.vercel.app/)
 
 This is my own pet, redrawn from my activity every few hours:
 
 <img src="https://raw.githubusercontent.com/sarawagh27/gitagotchi/pet/assets/pet.svg" alt="Sara's Gitagotchi card" width="540">
 
-- **No server.** A scheduled GitHub Action reads your activity and saves a new SVG in your repo, on its own `pet` branch.
+- **One line to set up.** Paste it into your profile README and you're done.
 - **No guilt.** The pet never dies or starves. If you take a break, it naps.
 - **No runtime dependencies.** The engine, the pixel art and the GitHub client are plain TypeScript.
 
 ## Get your own
+
+Paste this into your profile README, with your username in both places:
+
+```markdown
+[![My Gitagotchi](https://gitagotchi.vercel.app/api?user=YOUR_USERNAME)](https://gitagotchi.vercel.app/?user=YOUR_USERNAME)
+```
+
+The pet is drawn from your last 90 days of public activity and refreshes every few hours. Add any of these to the image address, joined with `&`:
+
+| Option  | Values                                                  | Default |
+| :------ | :------------------------------------------------------ | :------ |
+| `style` | `card`, `mini` (pet and level), `sprite` (just the pet) | `card`  |
+| `name`  | 1–16 letters or numbers, such as `Pixel`                | `Nova`  |
+| `tz`    | When your day starts, such as `Asia/Kolkata`            | `UTC`   |
+
+## Keep it in your own repo
+
+This version remembers everything since it hatched, not just 90 days, and needs no outside server: a scheduled GitHub Action updates it.
 
 1. Click **[Use this template](https://github.com/sarawagh27/gitagotchi/generate)**, name the repository `gitagotchi` and keep it public. Don't fork: GitHub turns off scheduled workflows in forks.
 2. In your new repository, open **Actions → Gitagotchi → Run workflow**. Your own egg hatches, and after that it updates by itself.
@@ -123,10 +141,11 @@ flowchart LR
 
 `simulate()` is a pure function: the saved pet, new activity and the current time go in, and the next pet comes out. That shaped most of the project:
 
-- **The demo and the Action share one engine.** The demo replays 90 days by calling `simulate()` once per day in the browser. A test checks that this gives the same XP, totals and streak as a single run.
+- **Everything shares one engine.** The demo and the one-line pets replay 90 days by calling `simulate()` once per day. A test checks that this gives the same XP, totals and streak as a single run.
 - **Running it twice is safe.** The pet remembers which events it has counted, and the same pet always draws the same SVG, so a run with nothing new makes no commit.
 - **Counting commits took some work.** GitHub no longer says how many commits a push contains. The Action compares the before and after of each push, ten at a time, and counts each commit once even if it is pushed to several branches.
-- **Strangers can fake commits.** Anyone can publish commits under your name, even dated 2060. The demo limits its search to the last 90 days and skips the duplicates that forks create.
+- **Private work stays private.** The server's token could reveal more than a visitor should see, so it asks GitHub for public activity only. A test checks this.
+- **Strangers can fake commits.** Anyone can publish commits under your name, even dated 2060. The commit search is limited to the last 90 days and skips the duplicates that forks create.
 
 | Path                                           | What's there                    |
 | :--------------------------------------------- | :------------------------------ |
@@ -134,6 +153,7 @@ flowchart LR
 | [`src/pet/mechanics.ts`](src/pet/mechanics.ts) | Levels, XP, streaks and moods   |
 | [`src/github/`](src/github)                    | API client and activity parsing |
 | [`src/svg/`](src/svg)                          | Pixel art and card drawing      |
+| [`api/index.ts`](api/index.ts)                 | The one-line pet server         |
 | [`site/`](site)                                | The live demo                   |
 
 ## Run it locally
@@ -145,12 +165,12 @@ git clone https://github.com/sarawagh27/gitagotchi.git
 cd gitagotchi
 npm install
 
-npm run site   # the live demo page
+npm run site   # the live demo page and pet server
 npm run dev    # draw a sample pet to out/demo.svg
 npm run check  # types, lint, formatting, tests and demo build
 ```
 
-The demo counts commits through GitHub search, so its numbers can differ from a pet that updates on a schedule.
+The demo and one-line pets count commits through GitHub search, so their numbers can differ from a pet that updates on a schedule.
 
 Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
