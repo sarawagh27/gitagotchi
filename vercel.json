@@ -20,5 +20,11 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/@:user",
+      "destination": "/api/page?user=:user"
+    }
   ]
 }

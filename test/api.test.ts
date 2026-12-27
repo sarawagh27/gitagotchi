@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GET } from '../api/index.js';
+import { GET as page } from '../api/page.js';
 
 const get = (query: string) => GET(new Request(`https://pets.example/api?${query}`));
 
@@ -134,5 +136,29 @@ describe('GET /api', () => {
     expect(failed.headers.get('cache-control')).toBe('no-store');
     github();
     expect((await get('user=retry-user')).status).toBe(200);
+  });
+});
+
+describe('link previews', () => {
+  it('draws the pet as a PNG', async () => {
+    github();
+    const response = await get('user=preview-user&style=preview');
+    const bytes = Buffer.from(await response.arrayBuffer());
+    expect(response.headers.get('content-type')).toBe('image/png');
+    expect(bytes.subarray(1, 4).toString()).toBe('PNG');
+    expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([1200, 630]);
+  });
+
+  it('points a shared page at that pet, and ignores anything but a username', async () => {
+    const html = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
+    vi.stubGlobal('fetch', async () => new Response(html));
+    const open = async (path: string) =>
+      (await page(new Request(`https://pets.example${path}`))).text();
+    const shared = await open('/api/page?user=octocat');
+    expect(shared).toContain("octocat's GitHub, as a pet");
+    expect(shared).toContain('/api?user=octocat&amp;style=preview');
+    expect(shared).toContain('href="https://gitagotchi.vercel.app/@octocat"');
+    expect(await open('/@octocat')).toBe(shared);
+    expect(await open('/api/page?user=%22%3E%3Cscript%3E')).toBe(html);
   });
 });

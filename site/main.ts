@@ -159,6 +159,7 @@ function load(events: ActivityEvent[], username: string, now: Date): void {
 
   if (username !== 'you') snippet();
 
+  $('share').hidden = username === 'you';
   const earned = new Set(today.achievements.map(({ id }) => id));
   const worn = WEARABLE_IDS.filter((id) => earned.has(id)).length;
   const whose = username === 'you' ? 'This' : `${username}'s`;
@@ -220,10 +221,26 @@ form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const username = input.value.trim().replace(/^@/, '');
   if (await lookUp(username)) {
-    window.history.replaceState(null, '', `?user=${encodeURIComponent(username)}`);
+    window.history.replaceState(null, '', `/@${username}`);
   }
 });
 $('styles').addEventListener('change', snippet);
+$('share').addEventListener('click', async () => {
+  const url = new URL(`/@${owner}`, location.href).href;
+  try {
+    // Phones get their share sheet; everyone else gets the link copied.
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      await navigator.share({ title: `${owner}'s GitHub, as a pet`, url });
+      return;
+    }
+    await navigator.clipboard.writeText(url);
+    $('share').textContent = 'Link copied';
+    setTimeout(() => ($('share').textContent = 'Share this pet'), 1500);
+  } catch (error) {
+    // Closing the share sheet is fine; anything else still needs a way to get the link.
+    if ((error as Error).name !== 'AbortError') prompt('Copy this link', url);
+  }
+});
 $('copy').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText($('snippet').textContent ?? '');
@@ -283,7 +300,16 @@ $('items').replaceChildren(
 sprite.innerHTML = renderPetSpriteSvg(createPet('Nova', '2026-01-01'));
 $('speech').textContent = 'awaiting first push.';
 
-const first = new URLSearchParams(location.search).get('user') ?? DEFAULT_USER;
+if (location.hostname === 'gitagotchi.vercel.app') {
+  const counter = document.createElement('script');
+  counter.src = '/_vercel/insights/script.js';
+  document.head.append(counter);
+}
+
+const first =
+  /^\/@([a-z\d-]+)$/i.exec(location.pathname)?.[1] ??
+  new URLSearchParams(location.search).get('user') ??
+  DEFAULT_USER;
 input.value = first;
 if (!(await lookUp(first))) {
   load(demoEvents(new Date()), 'you', new Date());

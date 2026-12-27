@@ -5,6 +5,7 @@ import { recentActivity, type RecentActivity } from '../src/github/activity.js';
 import { GitHubClient } from '../src/github/client.js';
 import { chooseMessage } from '../src/pet/personality.js';
 import { replay } from '../src/replay.js';
+import { renderPreviewPng } from '../src/svg/preview.js';
 import {
   escapeXml,
   renderPetMiniSvg,
@@ -67,7 +68,7 @@ async function json(user: string, now: Date): Promise<Response> {
   }
 }
 
-/** GET /api?user=octocat[&style=card|mini|sprite][&name=Nova][&tz=Asia/Kolkata], or &format=json */
+/** GET /api?user=octocat[&style=card|mini|sprite|preview][&name=Nova][&tz=Asia/Kolkata], or &format=json */
 export async function GET(request: Request): Promise<Response> {
   const query = new URL(request.url).searchParams;
   const user = query.get('user') ?? '';
@@ -79,7 +80,7 @@ export async function GET(request: Request): Promise<Response> {
   if (query.get('format') === 'json') return json(user, new Date());
   if (!PET_NAME_RE.test(name)) return svg(notice('Pet names: 1-16 letters or numbers.'), MISTAKE);
   if (!isValidTimeZone(timeZone)) return svg(notice('tz should look like Asia/Kolkata.'), MISTAKE);
-  if (!['card', 'mini', 'sprite'].includes(style)) {
+  if (!['card', 'mini', 'sprite', 'preview'].includes(style)) {
     return svg(notice('style can be card, mini or sprite.'), MISTAKE);
   }
 
@@ -97,6 +98,10 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   const pet = replay(name, activity.events, DAYS, { now, timeZone })[DAYS - 1];
+  if (style === 'preview') {
+    const headers = { 'Content-Type': 'image/png', 'Cache-Control': FRESH };
+    return new Response(new Uint8Array(renderPreviewPng(pet)), { headers });
+  }
   if (style === 'mini') return svg(renderPetMiniSvg(pet), FRESH);
   if (style === 'sprite') return svg(renderPetSpriteSvg(pet), FRESH);
   const message = chooseMessage(pet, pet.lastTickDay);

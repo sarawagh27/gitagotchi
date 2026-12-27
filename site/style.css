@@ -110,6 +110,9 @@ label {
   border: 3px solid var(--ink);
   border-radius: 0;
 }
+#share {
+  justify-self: start;
+}
 #status {
   min-height: 3.1em;
   max-width: 27rem;
