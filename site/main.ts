@@ -1,14 +1,19 @@
 import { USERNAME_RE } from '../src/config.js';
+import { isValidTimeZone } from '../src/dates.js';
 import { demoEvents } from '../src/demo.js';
-import { GitHubApiError, RateLimitError } from '../src/errors.js';
-import { recentActivity } from '../src/github/activity.js';
-import { GitHubClient } from '../src/github/client.js';
+import { GitHubApiError } from '../src/errors.js';
+import type { RecentActivity } from '../src/github/activity.js';
 import { STAGES, stageForLevel, type StageId } from '../src/pet/mechanics.js';
 import { chooseMessage } from '../src/pet/personality.js';
 import { createPet } from '../src/pet/pet.js';
 import { COUNT_FIELDS, type ActivityEvent, type PetState } from '../src/pet/types.js';
 import { replay } from '../src/replay.js';
 import { ACCENTS, renderPetSpriteSvg, renderPetSvg } from '../src/svg/renderer.js';
+
+// The old GitHub Pages address can't run the pet server.
+if (location.hostname.endsWith('.github.io')) {
+  location.replace(`https://gitagotchi.vercel.app/${location.search}`);
+}
 
 const DAYS = 90;
 const FRAME_MS = 110;
@@ -35,13 +40,6 @@ const sprite = $('sprite');
 
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const client = new GitHubClient({
-  maxRetries: 0,
-  fetchImpl: (url, init) => fetch(url, init), // browsers reject fetch called as a method
-});
-
-// GitHub Pages can't run the pet server, so the one-line snippet only shows where it can.
-const hasServer = !location.hostname.endsWith('.github.io');
 
 let owner = '';
 let history: PetState[] = [];
@@ -100,9 +98,12 @@ function snippet(): void {
   const url = new URL('api', location.href);
   url.searchParams.set('user', owner);
   if (style !== 'card') url.searchParams.set('style', String(style));
+  // Without it the README pet would count days, and late nights, in UTC.
+  if (timeZone !== 'UTC' && isValidTimeZone(timeZone)) url.searchParams.set('tz', timeZone);
+  const image = String(url).replaceAll('%2F', '/');
   $('snippet').textContent =
-    `[![My Gitagotchi](${url})](${new URL('.', location.href)}?user=${owner})`;
-  if (hasServer) $<HTMLImageElement>('card').src = String(url);
+    `[![My Gitagotchi](${image})](${new URL('.', location.href)}?user=${owner})`;
+  $<HTMLImageElement>('card').src = String(url);
 }
 
 function load(events: ActivityEvent[], username: string, now: Date): void {
@@ -128,7 +129,7 @@ function load(events: ActivityEvent[], username: string, now: Date): void {
   card.src = `data:image/svg+xml,${encodeURIComponent(renderPetSvg(today, { message, owner }))}`;
   card.alt = `Profile card: level ${today.level} ${stageForLevel(today.level, today.branch).title}`;
 
-  if (hasServer && username !== 'you') snippet();
+  if (username !== 'you') snippet();
 
   delete sprite.dataset.stage;
   slider.value = '0';
@@ -139,18 +140,19 @@ function load(events: ActivityEvent[], username: string, now: Date): void {
 }
 
 function explain(error: unknown): string {
-  if (
-    error instanceof GitHubApiError &&
-    (error.status === 403 || error instanceof RateLimitError)
-  ) {
-    const resetAt = error instanceof RateLimitError ? error.resetAt : undefined;
-    const minutes = resetAt && Math.ceil((resetAt.getTime() - Date.now()) / 60_000);
-    return `GitHub limits how often this page can look people up. Try again in ${minutes ?? 'a few'} min.`;
+  if (!(error instanceof GitHubApiError)) {
+    return 'Could not reach the server. Check your connection and try again.';
   }
-  if (error instanceof GitHubApiError && error.status === 404) {
-    return 'GitHub has no user with that name. Check the spelling.';
-  }
-  return 'Could not reach GitHub. Check your connection and try again.';
+  return error.status === 404
+    ? 'GitHub has no user with that name. Check the spelling.'
+    : 'GitHub is busy right now. Try again in a few minutes.';
+}
+
+async function activityOf(username: string): Promise<RecentActivity> {
+  const query = new URLSearchParams({ format: 'json', user: username.toLowerCase() });
+  const response = await fetch(`api?${query}`);
+  if (!response.ok) throw new GitHubApiError('Lookup failed.', response.status);
+  return response.json();
 }
 
 async function lookUp(username: string): Promise<boolean> {
@@ -163,7 +165,7 @@ async function lookUp(username: string): Promise<boolean> {
   status.textContent = `Reading ${username}'s public activity.`;
   try {
     const now = new Date();
-    const { events, complete } = await recentActivity(client, username, DAYS, now);
+    const { events, complete } = await activityOf(username);
     load(events, username, now);
     status.textContent = events.length
       ? `The last ${DAYS} days of ${username}'s public work, one day at a time.`
@@ -185,11 +187,15 @@ form.addEventListener('submit', async (event) => {
     window.history.replaceState(null, '', `?user=${encodeURIComponent(username)}`);
   }
 });
-$('one-line').hidden = !hasServer;
 $('styles').addEventListener('change', snippet);
 $('copy').addEventListener('click', async () => {
-  await navigator.clipboard.writeText($('snippet').textContent ?? '');
-  $('copy').textContent = 'Copied';
+  try {
+    await navigator.clipboard.writeText($('snippet').textContent ?? '');
+    $('copy').textContent = 'Copied';
+  } catch {
+    getSelection()?.selectAllChildren($('snippet')); // blocked: leave it ready for Ctrl+C
+    $('copy').textContent = 'Selected';
+  }
   setTimeout(() => ($('copy').textContent = 'Copy'), 1500);
 });
 play.addEventListener('click', () => (timer === undefined ? start() : stop()));

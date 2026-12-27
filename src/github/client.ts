@@ -1,6 +1,7 @@
 import { GitHubApiError, RateLimitError } from '../errors.js';
 
 const MAX_WAIT_MS = 60_000;
+const TIMEOUT_MS = 10_000;
 
 export interface GitHubClientOptions {
   token?: string;
@@ -32,12 +33,28 @@ export class GitHubClient {
   async getJson<T>(path: string, query: Record<string, string | number> = {}): Promise<T> {
     const url = new URL(path, this.baseUrl);
     for (const [key, value] of Object.entries(query)) url.searchParams.set(key, String(value));
+    return this.send<T>(url, path);
+  }
 
+  /** GraphQL always needs a token. */
+  async graphql<T>(query: string, variables: Record<string, string>): Promise<T> {
+    const body = JSON.stringify({ query, variables });
+    const url = new URL('/graphql', this.baseUrl);
+    const { data } = await this.send<{ data?: T }>(url, '/graphql', { method: 'POST', body });
+    if (!data) throw new GitHubApiError('GitHub could not answer the GraphQL query.');
+    return data;
+  }
+
+  private async send<T>(url: URL, path: string, init: RequestInit = {}): Promise<T> {
     for (let attempt = 0; ; attempt++) {
       const canRetry = attempt < this.maxRetries;
       let response: Response;
       try {
-        response = await this.fetchImpl(url, { headers: this.headers() });
+        response = await this.fetchImpl(url, {
+          ...init,
+          headers: this.headers(),
+          signal: AbortSignal.timeout(TIMEOUT_MS),
+        });
       } catch {
         if (canRetry) {
           await this.sleep(500 * 2 ** attempt);
@@ -55,6 +72,10 @@ export class GitHubClient {
       }
       throw this.toError(response, path);
     }
+  }
+
+  get hasToken(): boolean {
+    return Boolean(this.token);
   }
 
   private headers(): Record<string, string> {

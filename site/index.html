@@ -17,6 +17,8 @@
       property="og:image"
       content="https://raw.githubusercontent.com/sarawagh27/gitagotchi/main/docs/demo.png"
     />
+    <meta property="og:url" content="https://gitagotchi.vercel.app/" />
+    <link rel="canonical" href="https://gitagotchi.vercel.app/" />
     <meta name="twitter:card" content="summary_large_image" />
     <link
       rel="icon"
@@ -56,6 +58,7 @@
             </div>
           </form>
           <p id="status" role="status"></p>
+          <noscript><p>This page needs JavaScript to raise a pet.</p></noscript>
         </div>
 
         <figure class="pet">
@@ -109,8 +112,8 @@
     </main>
 
     <footer>
-      Made by <a href="https://github.com/sarawagh27">Sara Wagh</a>. This page reads public GitHub
-      activity in your browser and stores nothing.
+      Made by <a href="https://github.com/sarawagh27">Sara Wagh</a>. This page reads only public
+      GitHub activity and keeps no database.
     </footer>
     <script type="module" src="./main.ts"></script>
   </body>

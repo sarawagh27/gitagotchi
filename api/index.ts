@@ -1,10 +1,9 @@
 import { PET_NAME_RE, USERNAME_RE } from '../src/config.js';
 import { isValidTimeZone } from '../src/dates.js';
 import { GitHubApiError } from '../src/errors.js';
-import { recentActivity } from '../src/github/activity.js';
+import { recentActivity, type RecentActivity } from '../src/github/activity.js';
 import { GitHubClient } from '../src/github/client.js';
 import { chooseMessage } from '../src/pet/personality.js';
-import type { ActivityEvent } from '../src/pet/types.js';
 import { replay } from '../src/replay.js';
 import {
   escapeXml,
@@ -18,21 +17,21 @@ const REUSE_MS = 10 * 60_000;
 const MAX_REMEMBERED = 500;
 
 // Changing the style or name must not cost another trip to GitHub.
-// ponytail: per-instance memory; add a shared cache if GitHub's 30 searches a minute run out.
-const recent = new Map<string, { at: number; events: Promise<ActivityEvent[]> }>();
+// ponytail: per-instance memory; add a shared cache if GitHub's 5,000 requests an hour run out.
+const recent = new Map<string, { at: number; activity: Promise<RecentActivity> }>();
 
-function activityOf(username: string, now: Date): Promise<ActivityEvent[]> {
+function activityOf(username: string, now: Date): Promise<RecentActivity> {
   const key = username.toLowerCase();
   const known = recent.get(key);
-  if (known && now.getTime() - known.at < REUSE_MS) return known.events;
+  if (known && now.getTime() - known.at < REUSE_MS) return known.activity;
 
   const client = new GitHubClient({ token: process.env.GITHUB_TOKEN, maxRetries: 0 });
-  const events = recentActivity(client, username, DAYS, now).then((activity) => activity.events);
-  events.catch(() => recent.delete(key));
+  const activity = recentActivity(client, username, DAYS, now);
+  activity.catch(() => recent.delete(key));
   recent.delete(key);
-  recent.set(key, { at: now.getTime(), events });
+  recent.set(key, { at: now.getTime(), activity });
   if (recent.size > MAX_REMEMBERED) recent.delete(recent.keys().next().value as string);
-  return events;
+  return activity;
 }
 
 function svg(body: string, cache: string, status = 200): Response {
@@ -55,7 +54,20 @@ function notice(text: string): string {
 const FRESH = 'public, max-age=1800, s-maxage=10800, stale-while-revalidate=86400';
 const MISTAKE = 'public, max-age=300, s-maxage=3600';
 
-/** GET /api?user=octocat[&style=card|mini|sprite][&name=Nova][&tz=Asia/Kolkata] */
+/** The activity itself, for the demo page. Statuses are plain HTTP, since no README reads this. */
+async function json(user: string, now: Date): Promise<Response> {
+  const reply = (body: unknown, cache: string, status = 200) =>
+    Response.json(body, { status, headers: { 'Cache-Control': cache } });
+  try {
+    return reply(await activityOf(user, now), FRESH);
+  } catch (error) {
+    if (error instanceof GitHubApiError && error.status === 404) return reply({}, MISTAKE, 404);
+    console.error(error instanceof Error ? error.message : error);
+    return reply({}, 'no-store', 503);
+  }
+}
+
+/** GET /api?user=octocat[&style=card|mini|sprite][&name=Nova][&tz=Asia/Kolkata], or &format=json */
 export async function GET(request: Request): Promise<Response> {
   const query = new URL(request.url).searchParams;
   const user = query.get('user') ?? '';
@@ -64,6 +76,7 @@ export async function GET(request: Request): Promise<Response> {
   const timeZone = query.get('tz') ?? 'UTC';
 
   if (!USERNAME_RE.test(user)) return svg(notice('Add ?user= and a GitHub username.'), MISTAKE);
+  if (query.get('format') === 'json') return json(user, new Date());
   if (!PET_NAME_RE.test(name)) return svg(notice('Pet names: 1-16 letters or numbers.'), MISTAKE);
   if (!isValidTimeZone(timeZone)) return svg(notice('tz should look like Asia/Kolkata.'), MISTAKE);
   if (!['card', 'mini', 'sprite'].includes(style)) {
@@ -71,9 +84,9 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   const now = new Date();
-  let events: ActivityEvent[];
+  let activity: RecentActivity;
   try {
-    events = await activityOf(user, now);
+    activity = await activityOf(user, now);
   } catch (error) {
     if (error instanceof GitHubApiError && error.status === 404) {
       return svg(notice(`GitHub has no user called ${user}.`), MISTAKE);
@@ -83,7 +96,7 @@ export async function GET(request: Request): Promise<Response> {
     return svg(notice('GitHub is busy. Your pet will be back soon.'), 'no-store', 503);
   }
 
-  const pet = replay(name, events, DAYS, { now, timeZone })[DAYS - 1];
+  const pet = replay(name, activity.events, DAYS, { now, timeZone })[DAYS - 1];
   if (style === 'mini') return svg(renderPetMiniSvg(pet), FRESH);
   if (style === 'sprite') return svg(renderPetSpriteSvg(pet), FRESH);
   const message = chooseMessage(pet, pet.lastTickDay);

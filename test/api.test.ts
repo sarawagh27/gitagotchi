@@ -20,7 +20,10 @@ function github(status = 200): URL[] {
   return urls;
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 describe('GET /api', () => {
   it('draws a card anyone can cache, without scripts', async () => {
@@ -51,6 +54,60 @@ describe('GET /api', () => {
     expect(await (await get('user=style-user&style=mini')).text()).toContain('width="180"');
     expect(await (await get('user=Style-User&style=sprite')).text()).toContain('width="160"');
     expect(urls).toHaveLength(2);
+  });
+
+  it('gives the demo page the activity itself', async () => {
+    const urls = github();
+    const response = await get('user=json-user&format=json');
+    const body = await response.json();
+    expect(body.complete).toBe(true);
+    expect(body.events.map((e: { kind: string }) => e.kind)).toEqual(['commit', 'issue_opened']);
+    await get('user=json-user'); // the card reuses the same lookup
+    expect(urls).toHaveLength(2);
+  });
+
+  it('tells the demo page apart a missing user from a GitHub problem', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    github(404);
+    expect((await get('user=json-nobody&format=json')).status).toBe(404);
+    github(403);
+    const busy = await get('user=json-busy&format=json');
+    expect(busy.status).toBe(503);
+    expect(busy.headers.get('cache-control')).toBe('no-store');
+  });
+
+  it('counts public commits from the contribution graph when it has a token', async () => {
+    vi.stubEnv('GITHUB_TOKEN', 'test-token');
+    const day = new Date(Date.now() - 3 * 86_400_000).toISOString().slice(0, 10);
+    const repo = (nameWithOwner: string, isPrivate: boolean, commitCount: number) => ({
+      repository: { nameWithOwner, isPrivate },
+      contributions: { nodes: [{ occurredAt: `${day}T08:00:00Z`, commitCount }] },
+    });
+    const push = (id: string, at: string) => ({
+      id,
+      type: 'PushEvent',
+      created_at: `${day}T${at}Z`,
+      repo: { name: 'a/open' },
+    });
+    vi.stubGlobal('fetch', async (input: URL) => {
+      if (new URL(String(input)).pathname !== '/graphql') {
+        return Response.json([push('1', '02:00:00'), push('2', '15:00:00')]);
+      }
+      const commitContributionsByRepository = [
+        repo('a/open', false, 5),
+        repo('a/quiet', false, 1),
+        repo('a/secret', true, 9),
+      ];
+      const user = { contributionsCollection: { commitContributionsByRepository } };
+      return Response.json({ data: { user } });
+    });
+    const body = await (await get('user=graph-user&format=json')).json();
+    expect(body.events.map((e: { at: string; count: number }) => [e.at, e.count])).toEqual([
+      [`${day}T02:00:00.000Z`, 2],
+      [`${day}T15:00:00.000Z`, 3],
+      [`${day}T12:00:00.000Z`, 1],
+    ]);
+    expect(JSON.stringify(body)).not.toContain('secret');
   });
 
   it.each(['', 'user=a/../b', 'user=x&name=%3Cscript%3E', 'user=x&tz=Moon', 'user=x&style=gif'])(

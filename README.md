@@ -145,7 +145,7 @@ flowchart LR
 - **Running it twice is safe.** The pet remembers which events it has counted, and the same pet always draws the same SVG, so a run with nothing new makes no commit.
 - **Counting commits took some work.** GitHub no longer says how many commits a push contains. The Action compares the before and after of each push, ten at a time, and counts each commit once even if it is pushed to several branches.
 - **Private work stays private.** The server's token could reveal more than a visitor should see, so it asks GitHub for public activity only. A test checks this.
-- **Strangers can fake commits.** Anyone can publish commits under your name, even dated 2060. The commit search is limited to the last 90 days and skips the duplicates that forks create.
+- **Strangers can fake commits.** Anyone can publish commits under your name, even dated 2060. Pets count only what GitHub credits to you in its contribution graph, within the last 90 days.
 
 | Path                                           | What's there                    |
 | :--------------------------------------------- | :------------------------------ |
@@ -170,7 +170,7 @@ npm run dev    # draw a sample pet to out/demo.svg
 npm run check  # types, lint, formatting, tests and demo build
 ```
 
-The demo and one-line pets count commits through GitHub search, so their numbers can differ from a pet that updates on a schedule.
+The demo and one-line pets count commits from your contribution graph, so their numbers can differ from a pet that updates on a schedule.
 
 Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 

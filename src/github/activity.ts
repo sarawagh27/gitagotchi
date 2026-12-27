@@ -20,7 +20,8 @@ export interface RawGitHubEvent {
   };
 }
 
-const DAY_MS = 86_400_000;
+const HOUR_MS = 3_600_000;
+const DAY_MS = 24 * HOUR_MS;
 const PAGE_SIZE = 100;
 const MAX_PAGES = 3; // the events API only exposes the latest 300 events
 const LOOKUP_BATCH = 10;
@@ -154,7 +155,7 @@ interface CommitSearch {
 
 /**
  * Public commits by author through search. Looking up every push, as the scheduled run does, takes
- * too many requests for the live demo and the one-line pets. It covers default branches only.
+ * too many requests for a preview. It misses some repos, so it is only for running without a token.
  *
  * `from` and `to` are YYYY-MM-DD. `to` matters: anyone can publish commits under someone else's
  * name dated decades ahead, and those would otherwise fill the results.
@@ -191,20 +192,96 @@ export async function searchCommits(
   return { commits: [...bySha.values()], complete };
 }
 
+const CONTRIBUTIONS = `query ($login: String!, $from: DateTime!, $to: DateTime!) {
+  user(login: $login) {
+    contributionsCollection(from: $from, to: $to) {
+      commitContributionsByRepository(maxRepositories: 100) {
+        repository { nameWithOwner isPrivate }
+        contributions(first: 100) { nodes { occurredAt commitCount } }
+      }
+    }
+  }
+}`;
+
+interface Contributions {
+  user: {
+    contributionsCollection: {
+      commitContributionsByRepository: {
+        repository: { nameWithOwner: string; isPrivate: boolean };
+        contributions: { nodes: { occurredAt: string; commitCount: number }[] };
+      }[];
+    };
+  } | null;
+}
+
+/**
+ * Public commits from the contribution graph, in one request with a far higher limit than search.
+ * The graph only knows days, so times come from pushes to the same repo around then, or noon.
+ */
+export async function countCommits(
+  client: GitHubClient,
+  username: string,
+  from: string,
+  to: string,
+  feed: RawGitHubEvent[],
+  now: Date,
+): Promise<ActivityEvent[]> {
+  const { user } = await client.graphql<Contributions>(CONTRIBUTIONS, {
+    login: username,
+    from: `${from}T00:00:00Z`,
+    to: `${to}T00:00:00Z`,
+  });
+  const repos = user?.contributionsCollection.commitContributionsByRepository ?? [];
+  return repos
+    .filter(({ repository }) => !repository.isPrivate)
+    .flatMap(({ repository: { nameWithOwner }, contributions }) => {
+      const pushes = feed
+        .filter(({ type, repo }) => type === 'PushEvent' && repo?.name === nameWithOwner)
+        .map((event) => Date.parse(event.created_at));
+      return contributions.nodes.flatMap(({ occurredAt, commitCount }) => {
+        const day = occurredAt.slice(0, 10);
+        const start = Date.parse(day);
+        // A day is the author's own, so it can start 14 hours before UTC's or end 12 after.
+        const sameDay = pushes.filter((at) => at >= start && at < start + DAY_MS);
+        const nearby = pushes.filter(
+          (at) => at >= start - 14 * HOUR_MS && at < start + 36 * HOUR_MS,
+        );
+        const times = sameDay.length ? sameDay : nearby;
+        if (!times.length) times.push(Math.min(start + DAY_MS / 2, now.getTime()));
+        return times.slice(0, commitCount).map((at, i, used): ActivityEvent => ({
+          id: `${nameWithOwner}@${day}#${i}`,
+          kind: 'commit',
+          at: new Date(at).toISOString(),
+          count: Math.floor((commitCount + i) / used.length), // shares that add up to commitCount
+        }));
+      });
+    });
+}
+
+export interface RecentActivity {
+  events: ActivityEvent[];
+  /** False for very busy accounts, where only the newest commits are listed. */
+  complete: boolean;
+}
+
 /** Everything public from the last `days` days, in a handful of requests. */
 export async function recentActivity(
   client: GitHubClient,
   username: string,
   days: number,
   now: Date,
-): Promise<{ events: ActivityEvent[]; complete: boolean }> {
+): Promise<RecentActivity> {
   const from = dayKey(new Date(now.getTime() - days * DAY_MS), 'UTC');
   const to = dayKey(new Date(now.getTime() + DAY_MS), 'UTC'); // some time zones are ahead
-  const search = searchCommits(client, username, from, to);
-  search.catch(() => {}); // reported below, after the clearer "no such user" from the feed
+  // Without a token there is no contribution graph, so search has to do.
+  const search = client.hasToken ? undefined : searchCommits(client, username, from, to);
+  search?.catch(() => {}); // reported below, after the clearer "no such user" from the feed
   const raw = await fetchUserEvents(client, username, 'events/public');
-  const { commits, complete } = await search;
-  // Pushes are left out because the search already lists their commits.
+  const { commits, complete } = (await search) ?? {
+    commits: await countCommits(client, username, from, to, raw, now),
+    complete: true,
+  };
+  // Pushes are left out because their commits are already counted.
   const others = toActivityEvents(raw).filter((event) => event.kind !== 'commit');
   return { events: [...commits, ...others], complete };
 }
