@@ -4,7 +4,7 @@ import { simulate, markEventsSeen } from './simulation.js';
 import { GitagotchiError, RateLimitError, redactSecrets } from './errors.js';
 import { fetchUserEvents, resolvePushCounts, toActivityEvents } from './github/activity.js';
 import { GitHubClient } from './github/client.js';
-import { createPet, serializePetState } from './pet/pet.js';
+import { petFor, serializePetState } from './pet/pet.js';
 import { chooseMessage } from './pet/personality.js';
 import { readState, writeIfChanged } from './storage.js';
 import { renderPetSvg, renderPetMiniSvg, renderPetSpriteSvg } from './svg/renderer.js';
@@ -44,14 +44,14 @@ async function runTick(config: Config, dryRun: boolean): Promise<void> {
     warn('No GITHUB_TOKEN set: using unauthenticated requests (public activity, low rate limit).');
   }
 
-  const existing = await readState(config.statePath);
+  const saved = await readState(config.statePath);
   const client = new GitHubClient({ token: config.token, baseUrl: config.apiUrl });
   const raw = await fetchUserEvents(client, config.username);
   const events = toActivityEvents(await resolvePushCounts(client, raw));
   if (events.length === 0) console.log('No recent public activity found.');
 
-  const hatching = existing === undefined;
-  let previous = existing ?? createPet(config.petName, today);
+  const { pet, hatching } = petFor(saved, config.username, config.petName, today);
+  let previous = pet;
   if (hatching && !config.backfill) previous = markEventsSeen(previous, events);
 
   const result = simulate(previous, hatching && !config.backfill ? [] : events, {
