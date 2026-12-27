@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { toActivityEvents, type RawGitHubEvent } from '../src/github/activity.js';
+import {
+  resolvePushCounts,
+  toActivityEvents,
+  type RawGitHubEvent,
+} from '../src/github/activity.js';
 import { GitHubClient } from '../src/github/client.js';
 import { GitHubApiError, RateLimitError, redactSecrets } from '../src/errors.js';
 import { loadConfig } from '../src/config.js';
@@ -28,18 +32,58 @@ describe('toActivityEvents', () => {
     { ...base, id: '8', type: 'CreateEvent', payload: { ref_type: 'repository' } },
     { ...base, id: '9', type: 'CreateEvent', payload: { ref_type: 'branch' } },
     { ...base, id: '10', type: 'WatchEvent' },
+    { ...base, id: '11', type: 'PullRequestEvent', payload: { action: 'merged' } },
   ];
 
   it('maps relevant events and drops the rest', () => {
     const events = toActivityEvents(raw);
     expect(events.map((e) => [e.id, e.kind, e.count])).toEqual([
       ['1', 'commit', 3],
+      ['2', 'commit', 0],
       ['3', 'pr_opened', 1],
       ['4', 'pr_merged', 1],
       ['6', 'issue_opened', 1],
       ['7', 'issue_closed', 1],
       ['8', 'repo_created', 1],
+      ['11', 'pr_merged', 1],
     ]);
+  });
+});
+
+describe('resolvePushCounts', () => {
+  const push = (id: string, day: number, before: string, head: string): RawGitHubEvent => ({
+    id,
+    type: 'PushEvent',
+    created_at: `2026-03-0${day}T10:00:00Z`,
+    repo: { name: 'me/app' },
+    payload: { before, head },
+  });
+  const clientFor = (comparisons: Record<string, string[]>, status = 404) =>
+    new GitHubClient({
+      sleep: async () => {},
+      fetchImpl: (async (url: URL) => {
+        const shas = comparisons[url.pathname.split('/compare/')[1]];
+        if (!shas) return response(status);
+        return response(200, { total_commits: shas.length, commits: shas.map((sha) => ({ sha })) });
+      }) as never,
+    });
+  const counts = (events: RawGitHubEvent[]) => events.map((e) => e.payload?.distinct_size);
+
+  it('counts each commit once, on its earliest push', async () => {
+    // Newest first, like the API: the same commits reach a branch, then main with a merge commit.
+    const raw = [push('2', 2, 'a', 'd'), push('1', 1, 'a', 'c')];
+    const client = clientFor({ 'a...c': ['b', 'c'], 'a...d': ['b', 'c', 'd'] });
+    expect(counts(await resolvePushCounts(client, raw))).toEqual([1, 2]);
+  });
+
+  it('counts one commit when the range is gone', async () => {
+    expect(counts(await resolvePushCounts(clientFor({}), [push('1', 1, 'a', 'b')]))).toEqual([1]);
+  });
+
+  it('fails instead of guessing on other errors', async () => {
+    await expect(
+      resolvePushCounts(clientFor({}, 401), [push('1', 1, 'a', 'b')]),
+    ).rejects.toBeInstanceOf(GitHubApiError);
   });
 });
 

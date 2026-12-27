@@ -2,27 +2,58 @@
   "version": 1,
   "name": "Nova",
   "species": "blob",
-  "xp": 0,
-  "level": 1,
+  "branch": "builder",
+  "xp": 100,
+  "level": 2,
   "stats": {
-    "health": 47,
-    "energy": 52,
-    "hunger": 58,
-    "happiness": 49
+    "vitality": 0,
+    "momentum": 0,
+    "sync": 0,
+    "focus": 0
   },
   "streak": 0,
-  "longestStreak": 0,
+  "longestStreak": 1,
   "totals": {
     "commits": 0,
-    "prsOpened": 0,
+    "prsOpened": 3,
     "prsMerged": 0,
     "issuesOpened": 0,
     "issuesClosed": 0,
     "reposCreated": 0,
     "nightCommits": 0
   },
-  "achievements": [],
-  "lastTickDay": "2026-10-03",
-  "dailyLog": {},
-  "seenEventIds": []
+  "achievements": [
+    {
+      "id": "FIRST_PR",
+      "unlockedOn": "2026-10-10"
+    }
+  ],
+  "lastTickDay": "2026-12-27",
+  "dailyLog": {
+    "2026-10-10": {
+      "commits": 0,
+      "prsOpened": 2,
+      "prsMerged": 0,
+      "issuesOpened": 0,
+      "issuesClosed": 0,
+      "reposCreated": 0,
+      "nightCommits": 0,
+      "streakAwarded": true
+    },
+    "2026-12-25": {
+      "commits": 0,
+      "prsOpened": 1,
+      "prsMerged": 0,
+      "issuesOpened": 0,
+      "issuesClosed": 0,
+      "reposCreated": 0,
+      "nightCommits": 0,
+      "streakAwarded": true
+    }
+  },
+  "seenEventIds": [
+    "16899917019",
+    "16905489494",
+    "24769780485"
+  ]
 }

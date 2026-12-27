@@ -99,7 +99,8 @@ export function simulate(
   const state = structuredClone(previous);
   const today = dayKey(now, timeZone);
   const seen = new Set(state.seenEventIds);
-  const fresh = events.filter((e) => e.count > 0 && !seen.has(e.id)).sort(byTime);
+  const unseen = events.filter((e) => !seen.has(e.id)).sort(byTime);
+  const fresh = unseen.filter((e) => e.count > 0);
 
   applyElapsedDays(state, today);
 
@@ -111,7 +112,7 @@ export function simulate(
   }
   for (const [day, group] of byDay) xpGained += applyDay(state, day, group, timeZone);
 
-  state.seenEventIds.push(...fresh.map((e) => e.id));
+  state.seenEventIds.push(...unseen.map((e) => e.id));
   state.streak = currentStreak(state.dailyLog, today);
   state.longestStreak = Math.max(state.longestStreak, state.streak);
 
