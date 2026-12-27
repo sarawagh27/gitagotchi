@@ -16,7 +16,7 @@ export interface Config {
 
 type Env = Record<string, string | undefined>;
 
-const USERNAME_RE = /^[a-z\d](?:[a-z\d-]{0,38})$/i;
+export const USERNAME_RE = /^[a-z\d](?:[a-z\d-]{0,38})$/i;
 const PET_NAME_RE = /^[\p{L}\p{N} _'-]{1,16}$/u;
 
 /** Treat empty strings (as GitHub Actions passes for unset vars) as unset. */

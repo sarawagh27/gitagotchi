@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gitagotchi: your GitHub, as a pet</title>
+    <meta
+      name="description"
+      content="Type a GitHub username and watch the last 90 days of activity raise a pixel pet from an egg."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M2 0h4v1h1v2h1v3H7v1H6v1H2V7H1V6H0V3h1V1h1z' fill='%23f59e0b'/%3E%3Cpath d='M2 3h1v2H2zM5 3h1v2H5z' fill='%230b0f1a'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Jersey+25&display=swap"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <section class="scene">
+        <header>
+          <span class="logo">Gitagotchi</span>
+          <a href="https://github.com/sarawagh27/gitagotchi">Source on GitHub</a>
+        </header>
+
+        <div class="intro">
+          <h1>Your GitHub, as a pet</h1>
+          <form id="form">
+            <label for="user">GitHub username</label>
+            <div class="field">
+              <input
+                id="user"
+                name="user"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+                maxlength="39"
+                required
+              />
+              <button id="hatch">Hatch</button>
+            </div>
+          </form>
+          <p id="status" role="status"></p>
+        </div>
+
+        <figure class="pet">
+          <figcaption id="speech"></figcaption>
+          <div id="sprite"></div>
+        </figure>
+
+        <div class="timeline">
+          <button id="play" type="button">Pause</button>
+          <div class="track">
+            <div id="bars" aria-hidden="true"></div>
+            <input id="day" type="range" min="0" value="0" aria-label="Day" />
+          </div>
+          <p class="readout"><strong id="stage"></strong><span id="date"></span></p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div>
+          <h2>Put it on your profile</h2>
+          <p>
+            Copy the repo and a GitHub Action redraws this card every few hours from your real
+            activity. No server, no account, and the pet never dies.
+          </p>
+          <a class="button" href="https://github.com/sarawagh27/gitagotchi/generate">
+            Use the template
+          </a>
+          <a href="https://github.com/sarawagh27/gitagotchi#-60-second-setup">Setup guide</a>
+        </div>
+        <img id="card" alt="" width="540" height="300" />
+      </section>
+
+      <section class="forms">
+        <h2>How you work decides what it becomes</h2>
+        <ol id="forms"></ol>
+      </section>
+    </main>
+
+    <footer>
+      Made by <a href="https://github.com/sarawagh27">Sara Wagh</a>. This page reads public GitHub
+      activity in your browser and stores nothing.
+    </footer>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

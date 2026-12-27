@@ -143,3 +143,46 @@ export async function fetchUserEvents(
   }
   return all;
 }
+
+interface CommitSearch {
+  items: { sha: string; commit: { author: { date: string } } }[];
+}
+
+/**
+ * Commits by author through search. The live demo uses this because looking up every push, as the
+ * scheduled run does, would use up a visitor's 60 requests an hour. It covers default branches only.
+ *
+ * `from` and `to` are YYYY-MM-DD. `to` matters: anyone can publish commits under someone else's
+ * name dated decades ahead, and those would otherwise fill the results.
+ */
+export async function searchCommits(
+  client: GitHubClient,
+  username: string,
+  from: string,
+  to: string,
+): Promise<{ commits: ActivityEvent[]; complete: boolean }> {
+  const bySha = new Map<string, ActivityEvent>(); // forks list the same commit again
+  let complete = false;
+  for (let page = 1; page <= MAX_PAGES && !complete; page++) {
+    const query = {
+      q: `author:${username} author-date:${from}..${to}`,
+      sort: 'author-date',
+      per_page: PAGE_SIZE,
+      page,
+    };
+    let items: CommitSearch['items'];
+    try {
+      ({ items } = await client.getJson<CommitSearch>('/search/commits', query));
+    } catch (error) {
+      // Search allows only 10 requests a minute. The newest commits are enough for a preview.
+      if (page > 1 && error instanceof GitHubApiError) break;
+      throw error;
+    }
+    for (const { sha, commit } of items) {
+      const at = new Date(commit.author.date).toISOString();
+      bySha.set(sha, { id: sha, kind: 'commit', at, count: 1 });
+    }
+    complete = items.length < PAGE_SIZE;
+  }
+  return { commits: [...bySha.values()], complete };
+}

@@ -22,6 +22,16 @@
 
 ---
 
+### [Try the live demo →](https://sarawagh27.github.io/gitagotchi/)
+
+Type any GitHub username and watch the last 90 days raise a pet from an egg, one day at a time.
+
+[![The live demo, showing a Code Builder pet above a 90-day activity timeline](docs/demo.png)](https://sarawagh27.github.io/gitagotchi/)
+
+_The demo counts commits through GitHub search, so its numbers can differ slightly from a pet that updates on a schedule._
+
+---
+
 ### ⚡ What is Gitagotchi?
 
 Gitagotchi is a small, zero-maintenance companion that lives directly inside your GitHub repository.
@@ -183,10 +193,13 @@ npm install
 # Generate offline demo card (writes to out/demo.svg)
 npm run dev
 
+# Run the live demo page
+npm run site
+
 # Run unit tests
 npm test
 
-# Full verification (types + lint + format + tests)
+# Full verification (types + lint + format + tests + demo build)
 npm run check
 ```
 
