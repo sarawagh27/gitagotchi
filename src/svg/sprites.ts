@@ -36,7 +36,6 @@ interface StageSpec {
 }
 
 const INK = '#0b0f1a';
-const OUTLINE = '#151b2e';
 const FACE: Palette = { X: INK, W: '#ffffff', R: '#ff8fab' };
 
 const EYES: Record<Mood, string[]> = {
@@ -128,25 +127,25 @@ function egg(w: number, h: number): string[] {
 const SPECS: Record<StageId, StageSpec> = {
   egg: {
     body: { w: 10, h: 12 },
-    palette: { O: OUTLINE, B: '#f6efe0', L: '#fffaf0', S: '#d8ccb2', G: '#3fb950' },
+    palette: { O: '#8f7d58', B: '#f6efe0', L: '#fffaf0', S: '#d8ccb2', G: '#3fb950' },
     accessories: () => [],
   },
   sprout: {
     body: { w: 10, h: 8 },
-    palette: { O: OUTLINE, B: '#5eead4', L: '#a7f3e6', S: '#2dbfa9', G: '#86efac' },
+    palette: { O: '#0f5f54', B: '#5eead4', L: '#a7f3e6', S: '#2dbfa9', G: '#86efac' },
     accessories: (bx, by) => [
       {
         x: bx + 2,
         y: by - 3,
         rows: ['GG.GG', '.GGG.', '..O..'],
-        palette: { O: OUTLINE, G: '#86efac' },
+        palette: { O: '#0f5f54', G: '#86efac' },
       },
     ],
     face: { eyeY: 2, leftX: 2, rightX: 6, mouthX: 3, mouthY: 4 },
   },
   builder: {
     body: { w: 12, h: 10 },
-    palette: { O: OUTLINE, B: '#f59e0b', L: '#fde68a', S: '#b45309', G: '#fbbf24' },
+    palette: { O: '#7a3b0a', B: '#f59e0b', L: '#fde68a', S: '#b45309', G: '#fbbf24' },
     accessories: (bx, by) => [
       {
         x: bx + 1,
@@ -160,7 +159,7 @@ const SPECS: Record<StageId, StageSpec> = {
   },
   architect: {
     body: { w: 14, h: 11 },
-    palette: { O: OUTLINE, B: '#f59e0b', L: '#fef08a', S: '#b45309', G: '#60a5fa' },
+    palette: { O: '#7a3b0a', B: '#f59e0b', L: '#fef08a', S: '#b45309', G: '#60a5fa' },
     accessories: (bx, by, w): Layer[] => [
       {
         x: bx + 2,
@@ -176,7 +175,7 @@ const SPECS: Record<StageId, StageSpec> = {
   },
   shipwright: {
     body: { w: 12, h: 10 },
-    palette: { O: OUTLINE, B: '#38bdf8', L: '#bae6fd', S: '#0284c7', G: '#0369a1' },
+    palette: { O: '#0b4a6f', B: '#38bdf8', L: '#bae6fd', S: '#0284c7', G: '#0369a1' },
     accessories: (bx, by): Layer[] => [
       {
         x: bx + 2,
@@ -190,7 +189,7 @@ const SPECS: Record<StageId, StageSpec> = {
   },
   admiral: {
     body: { w: 14, h: 11 },
-    palette: { O: OUTLINE, B: '#0284c7', L: '#7dd3fc', S: '#0369a1', G: '#facc15' },
+    palette: { O: '#0a3a5c', B: '#0284c7', L: '#7dd3fc', S: '#0369a1', G: '#facc15' },
     accessories: (bx, by, w): Layer[] => [
       {
         x: bx + 3,
@@ -205,7 +204,7 @@ const SPECS: Record<StageId, StageSpec> = {
   },
   hunter: {
     body: { w: 12, h: 10 },
-    palette: { O: OUTLINE, B: '#a855f7', L: '#e9d5ff', S: '#7e22ce', G: '#4ade80' },
+    palette: { O: '#4c1280', B: '#a855f7', L: '#e9d5ff', S: '#7e22ce', G: '#4ade80' },
     accessories: (bx, by): Layer[] => [
       {
         x: bx + 2,
@@ -219,7 +218,7 @@ const SPECS: Record<StageId, StageSpec> = {
   },
   voidwalker: {
     body: { w: 14, h: 11 },
-    palette: { O: OUTLINE, B: '#6366f1', L: '#c7d2fe', S: '#4338ca', G: '#c084fc' },
+    palette: { O: '#2e2a7d', B: '#6366f1', L: '#c7d2fe', S: '#4338ca', G: '#c084fc' },
     accessories: (bx, by, w): Layer[] => [
       {
         x: bx + 3,

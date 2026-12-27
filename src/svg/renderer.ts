@@ -24,7 +24,7 @@ const HEIGHT = 300;
 const FONT =
   "ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace";
 
-const ACCENTS: Record<StageId, string> = {
+export const ACCENTS: Record<StageId, string> = {
   egg: '#e8dcc0',
   sprout: '#5eead4',
   builder: '#fbbf24',
