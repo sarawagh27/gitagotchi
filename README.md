@@ -7,8 +7,7 @@
     <a href="https://github.com/sarawagh27/gitagotchi/releases"><img src="https://img.shields.io/github/v/release/sarawagh27/gitagotchi?color=7c3aed&label=Release&logo=github" alt="Latest Release"></a>
     <a href="https://github.com/sarawagh27/gitagotchi/actions/workflows/gitagotchi.yml"><img src="https://github.com/sarawagh27/gitagotchi/actions/workflows/gitagotchi.yml/badge.svg" alt="Gitagotchi Status"></a>
     <a href="https://github.com/sarawagh27/gitagotchi/actions/workflows/ci.yml"><img src="https://github.com/sarawagh27/gitagotchi/actions/workflows/ci.yml/badge.svg" alt="CI Status"></a>
-    <a href="https://vitest.dev"><img src="https://img.shields.io/badge/Tests-59%20Passed-10b981?logo=vitest&logoColor=white" alt="Vitest Tests"></a>
-    <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white" alt="TypeScript"></a>
+    <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-6.x-3178C6?logo=typescript&logoColor=white" alt="TypeScript"></a>
     <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
   </p>
 </p>
@@ -39,26 +38,28 @@ Every few hours, a GitHub Action checks your public activity, updates your pet's
 
 ## ⚡ 60-Second Setup
 
-### 1. Enable GitHub Actions Write Permissions
+### 1. Make Your Own Copy
 
-In your repository:
+> Click **[Use this template](https://github.com/sarawagh27/gitagotchi/generate)** → **Create a new repository** → name it `gitagotchi` and keep it **public**.
 
-> **Settings** → **Actions** → **General** → Scroll to **Workflow permissions** → Select **Read and write permissions** → **Save**.
+Use the template rather than a fork: GitHub turns off scheduled workflows in forks.
 
 ### 2. Hatch Your Pet
 
-> Go to the **Actions** tab → Click **Gitagotchi** → **Run workflow**.
+> In your new repository, open the **Actions** tab → Click **Gitagotchi** → **Run workflow**.
+
+Your copy starts with a fresh pet of its own. After that it updates every few hours by itself.
 
 ### 3. Embed in Your Profile README
 
-Choose the embed style that matches your profile:
+Choose a style and replace `YOUR_USERNAME` with your GitHub username:
 
 #### Option A: Mini Companion Sticker _(Compact & clean for profiles)_
 
 ```markdown
 <p align="center">
-  <a href="https://github.com/sarawagh27/gitagotchi">
-    <img src="https://raw.githubusercontent.com/sarawagh27/gitagotchi/main/assets/pet-mini.svg" alt="Gitagotchi" width="130">
+  <a href="https://github.com/YOUR_USERNAME/gitagotchi">
+    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/gitagotchi/main/assets/pet-mini.svg" alt="Gitagotchi" width="130">
   </a>
 </p>
 ```
@@ -67,8 +68,8 @@ Choose the embed style that matches your profile:
 
 ```markdown
 <p align="center">
-  <a href="https://github.com/sarawagh27/gitagotchi">
-    <img src="https://raw.githubusercontent.com/sarawagh27/gitagotchi/main/assets/pet-sprite.svg" alt="Gitagotchi" width="105">
+  <a href="https://github.com/YOUR_USERNAME/gitagotchi">
+    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/gitagotchi/main/assets/pet-sprite.svg" alt="Gitagotchi" width="105">
   </a>
 </p>
 ```
@@ -77,13 +78,27 @@ Choose the embed style that matches your profile:
 
 ```markdown
 <p align="center">
-  <a href="https://github.com/sarawagh27/gitagotchi">
-    <img src="https://raw.githubusercontent.com/sarawagh27/gitagotchi/main/assets/pet.svg" alt="Gitagotchi Card" width="540">
+  <a href="https://github.com/YOUR_USERNAME/gitagotchi">
+    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/gitagotchi/main/assets/pet.svg" alt="Gitagotchi Card" width="540">
   </a>
 </p>
 ```
 
-_(Optional variables under **Settings → Secrets and variables → Actions → Variables**: `PET_NAME` (default: `Nova`), `PET_TIMEZONE` (default: `UTC` or `Asia/Kolkata`))._
+### Optional Settings
+
+Set these under **Settings → Secrets and variables → Actions → Variables**:
+
+| Variable       | Default | What it does                                                          |
+| :------------- | :------ | :-------------------------------------------------------------------- |
+| `PET_NAME`     | `Nova`  | Your pet's name. Set it before the first run.                         |
+| `PET_TIMEZONE` | `UTC`   | When your day starts and ends, as an IANA name such as `Asia/Kolkata` |
+
+### Good to Know
+
+- Only **public** activity counts, unless you add your own token as a secret named `GITAGOTCHI_TOKEN`.
+- GitHub shares only recent activity, so a new pet starts from there and not from your full history.
+- GitHub can run scheduled workflows late, so an update may take longer than 3 hours.
+- If the workflow can't save the pet, open **Settings → Actions → General** and allow **Read and write permissions**.
 
 ---
 
