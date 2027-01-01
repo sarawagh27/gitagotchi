@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "owner": "sarawagh27",
+  "name": "Nova",
+  "species": "blob",
+  "branch": "builder",
+  "xp": 1305,
+  "level": 7,
+  "stats": {
+    "vitality": 88,
+    "momentum": 86,
+    "sync": 90,
+    "focus": 88
+  },
+  "streak": 0,
+  "longestStreak": 5,
+  "totals": {
+    "commits": 72,
+    "prsOpened": 7,
+    "prsMerged": 5,
+    "issuesOpened": 0,
+    "issuesClosed": 0,
+    "reposCreated": 0,
+    "nightCommits": 17
+  },
+  "achievements": [
+    {
+      "id": "FIRST_PR",
+      "unlockedOn": "2026-10-10"
+    },
+    {
+      "id": "FIRST_COMMIT",
+      "unlockedOn": "2026-12-27"
+    },
+    {
+      "id": "FIRST_MERGE",
+      "unlockedOn": "2026-12-27"
+    },
+    {
+      "id": "THREE_DAY_STREAK",
+      "unlockedOn": "2026-12-27"
+    },
+    {
+      "id": "NIGHT_OWL",
+      "unlockedOn": "2026-12-27"
+    },
+    {
+      "id": "WEEKEND_WARRIOR",
+      "unlockedOn": "2026-12-27"
+    }
+  ],
+  "lastTickDay": "2027-01-02",
+  "dailyLog": {
+    "2026-10-10": {
+      "commits": 0,
+      "prsOpened": 2,
+      "prsMerged": 0,
+      "issuesOpened": 0,
+      "issuesClosed": 0,
+      "reposCreated": 0,
+      "nightCommits": 0,
+      "streakAwarded": true
+    },
+    "2026-12-25": {
+      "commits": 10,
+      "prsOpened": 1,
+      "prsMerged": 1,
+      "issuesOpened": 0,
+      "issuesClosed": 0,
+      "reposCreated": 0,
+      "nightCommits": 2,
+      "streakAwarded": true
+    },
+    "2026-12-11": {
+      "commits": 4,
+      "prsOpened": 0,
+      "prsMerged": 0,
+      "issuesOpened": 0,
+      "issuesClosed": 0,
+      "reposCreated": 0,
+      "nightCommits": 0,
+      "streakAwarded": true
+    },
+    "2026-12-23": {
+      "commits": 8,
+      "prsOpened": 0,
+      "prsMerged": 0,
+      "issuesOpened": 0,
+      "issuesClosed": 0,
+      "reposCreated": 0,
+      "nightCommits": 2,
+      "streakAwarded": true
+    },
+    "2026-12-24": {
+      "commits": 9,
+      "prsOpened": 0,
+      "prsMerged": 0,
+      "issuesOpened": 0,
+      "issuesClosed": 0,
+      "reposCreated": 0,
+      "nightCommits": 5,
+      "streakAwarded": true
+    },
+    "2026-12-26": {
+      "commits": 14,
+      "prsOpened": 0,
+      "prsMerged": 0,
+      "issuesOpened": 0,
+      "issuesClosed": 0,
+      "reposCreated": 0,
+      "nightCommits": 0,
+      "streakAwarded": true
+    },
+    "2026-12-27": {
+      "commits": 10,
+      "prsOpened": 4,
+      "prsMerged": 4,
+      "issuesOpened": 0,
+      "issuesClosed": 0,
+      "reposCreated": 0,
+      "nightCommits": 0,
+      "streakAwarded": true
+    },
+    "2026-12-29": {
+      "commits": 5,
+      "prsOpened": 0,
+      "prsMerged": 0,
+      "issuesOpened": 0,
+      "issuesClosed": 0,
+      "reposCreated": 0,
+      "nightCommits": 0,
+      "streakAwarded": true
+    },
+    "2026-12-30": {
+      "commits": 4,
+      "prsOpened": 0,
+      "prsMerged": 0,
+      "issuesOpened": 0,
+      "issuesClosed": 0,
+      "reposCreated": 0,
+      "nightCommits": 0,
+      "streakAwarded": true
+    },
+    "2026-12-31": {
+      "commits": 8,
+      "prsOpened": 0,
+      "prsMerged": 0,
+      "issuesOpened": 0,
+      "issuesClosed": 0,
+      "reposCreated": 0,
+      "nightCommits": 8,
+      "streakAwarded": true
+    }
+  },
+  "seenEventIds": [
+    "16899917019",
+    "16905489494",
+    "24769780485",
+    "29859663095",
+    "29831752054",
+    "29901410565",
+    "29834769074",
+    "29838268400",
+    "29857494198",
+    "31079011268",
+    "31015203637",
+    "31174180974",
+    "31124845956",
+    "31152360728",
+    "31149237217",
+    "31186141820",
+    "31181155775",
+    "31196479516",
+    "31215860676",
+    "31100208863",
+    "31196315672",
+    "31233724748",
+    "31235032547",
+    "31195706112",
+    "24774058958",
+    "31299238763",
+    "31215373184",
+    "31248926986",
+    "31287832989",
+    "31339731183",
+    "31353324786",
+    "31459766537",
+    "31390611327",
+    "31367776598",
+    "31392267480",
+    "25049958443",
+    "25050093702",
+    "25050380944",
+    "25050437152",
+    "25051218102",
+    "25051519186",
+    "25053307434",
+    "25054213015",
+    "31517250028",
+    "31545157061",
+    "31553380336",
+    "31558098779",
+    "31564624500",
+    "31590286909",
+    "31589701612",
+    "31610848293",
+    "31625121976",
+    "31620285454",
+    "31672633165",
+    "31758221161",
+    "31773562326",
+    "31745313370",
+    "31852598382",
+    "31869422947",
+    "31869825263",
+    "31895218569",
+    "31876818280",
+    "31911273319",
+    "31924272523",
+    "31948408411",
+    "31946155978",
+    "31966985925",
+    "31975658626",
+    "31980360210"
+  ]
+}
